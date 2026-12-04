@@ -6,19 +6,21 @@
     <title>QuietTrace | Home</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Base overrides for the landing page */
+        /* Base overrides */
         body {
             background-color: #050308;
             margin: 0;
+            /* FIX SCROLL: Allow vertical scrolling */
+            overflow-y: scroll;
             overflow-x: hidden;
-            /* Disable scrollbar for a cleaner look */
+            /* Hide the ugly scrollbar but keep functionality */
             scrollbar-width: none; 
         }
         body::-webkit-scrollbar { display: none; }
 
-        /* The scrollable container */
+        /* The container that allows scrolling */
         .scroll-container {
-            height: 200vh; /* Twice the screen height to allow scrolling */
+            height: 200vh; /* Two screens tall */
             position: relative;
         }
 
@@ -29,7 +31,8 @@
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100vh;
             z-index: 1;
-            pointer-events: none;
+            pointer-events: none; /* Let mouse events fall through to the body */
+            transition: opacity 0.1s linear; /* Smooth fade out on scroll */
         }
 
         #fibers-canvas {
@@ -48,10 +51,9 @@
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             text-align: center; z-index: 10;
             mix-blend-mode: difference;
-            transition: opacity 0.5s ease, transform 0.5s ease;
         }
 
-        /* Hero Typography */
+        /* Typography */
         .hero-title {
             font-family: 'Playfair Display', serif;
             font-size: 5vw; font-weight: 600; line-height: 1.1; margin: 0;
@@ -72,7 +74,7 @@
         }
         .scroll-hint .line { width: 1px; height: 40px; background: #888; animation: pulseLine 2s infinite; }
 
-        /* The Button */
+        /* Button */
         .btn-morph {
             pointer-events: auto; display: inline-block; text-decoration: none;
             background: rgba(255, 255, 255, 0.05); color: #fff;
@@ -89,13 +91,13 @@
         }
 
         /* =========================================
-           LAYER 2: THE SCROLLING CONCEPT (Page 2)
+           LAYER 2: THE SCROLLING CONCEPT
            ========================================= */
         .concept-section {
             position: relative; z-index: 10;
-            margin-top: 100vh; /* Push it down exactly one screen height */
+            margin-top: 100vh;
             min-height: 100vh;
-            background: #08060c; /* Dark solid background to hide the fixed layers */
+            background: #08060c;
             padding: 100px 50px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             border-top: 1px solid rgba(139, 92, 246, 0.2);
@@ -103,7 +105,6 @@
         }
 
         .concept-inner { max-width: 800px; text-align: left; }
-        
         .concept-inner h2 { font-family: 'Playfair Display', serif; font-size: 3em; color: #fff; margin-bottom: 20px; }
         .concept-inner p { font-family: 'Inter', sans-serif; font-size: 1.2em; color: #aaa; line-height: 1.8; margin-bottom: 40px; }
         
@@ -131,7 +132,7 @@
 
     <div class="scroll-container">
         
-        <!-- FIXED BACKGROUNDS & HERO -->
+        <!-- FIXED HERO LAYER -->
         <div class="fixed-layer" id="hero-layer">
             <canvas id="fibers-canvas"></canvas>
             <canvas id="dither-canvas"></canvas>
@@ -148,7 +149,7 @@
             </div>
         </div>
 
-        <!-- SCROLLING CONCEPT SECTION -->
+        <!-- SCROLLING CONCEPT LAYER -->
         <div class="concept-section">
             <div class="concept-inner">
                 <h2>The Telemetry Paradox</h2>
@@ -165,6 +166,9 @@
                 </div>
 
                 <p>The developer still sees "150 errors" (instead of 148), but the hacker can never be sure if YOU were part of that count. It's a mathematical guarantee of privacy.</p>
+                
+                <br>
+                <a href="dashboard.html" class="btn-morph" style="opacity: 1; animation: none;">Proceed to Dashboard</a>
             </div>
         </div>
 
@@ -180,26 +184,21 @@
     </nav>
 
     <script>
-        // ==========================================
-        // SCROLL LOGIC (Fade out Hero on scroll)
-        // ==========================================
+        // --- SCROLL LOGIC ---
         window.addEventListener('scroll', () => {
             const scrollY = window.scrollY;
             const heroLayer = document.getElementById('hero-layer');
             
-            // Fade out the hero based on scroll position
-            // When scrollY hits 50% of screen height, opacity = 0
+            // Fade out hero based on scroll
             const opacity = Math.max(0, 1 - (scrollY / (window.innerHeight * 0.5)));
             heroLayer.style.opacity = opacity;
             
-            // Optional: slightly scale down the hero as it fades
+            // Slight scale down
             const scale = Math.max(0.9, 1 - (scrollY / (window.innerHeight * 2)));
             heroLayer.style.transform = `scale(${scale})`;
         });
 
-        // ==========================================
-        // ENGINE 1: GHOST FIBERS
-        // ==========================================
+        // --- ENGINE 1: GHOST FIBERS ---
         const fibersCanvas = document.getElementById('fibers-canvas');
         const fibersCtx = fibersCanvas.getContext('2d');
         let width = fibersCanvas.width = window.innerWidth;
@@ -267,9 +266,7 @@
         }
         animateFibers();
 
-        // ==========================================
-        // ENGINE 2: DITHER VEIL
-        // ==========================================
+        // --- ENGINE 2: DITHER VEIL ---
         const ditherCanvas = document.getElementById('dither-canvas');
         const ditherCtx = ditherCanvas.getContext('2d', { willReadFrequently: true });
         let dWidth = ditherCanvas.width = window.innerWidth;
@@ -312,9 +309,11 @@
             const rawData = offCtx.getImageData(0, 0, dWidth, dHeight).data;
             
             originalPixels = [];
-            for (let y = 0; y < dHeight; y += 4) {
+            // CHANGED: pixelSize to 2 for a finer veil
+            const pSize = 2; 
+            for (let y = 0; y < dHeight; y += pSize) {
                 let row = [];
-                for (let x = 0; x < dWidth; x += 4) {
+                for (let x = 0; x < dWidth; x += pSize) {
                     const i = (y * dWidth + x) * 4;
                     const gray = (rawData[i] * 0.299 + rawData[i+1] * 0.587 + rawData[i+2] * 0.114) / 255;
                     row.push({ gray, x, y, origR: rawData[i], origG: rawData[i+1], origB: rawData[i+2] });
@@ -325,7 +324,8 @@
 
         function applyDithering() {
             if (!originalPixels) return;
-            const rows = originalPixels.length, cols = originalPixels[0].length, pSize = 4;
+            const rows = originalPixels.length, cols = originalPixels[0].length;
+            const pSize = 2; // Match the processImage size
             const grays = originalPixels.map(row => row.map(p => p.gray));
 
             ditherCtx.clearRect(0, 0, dWidth, dHeight);
@@ -353,12 +353,14 @@
                     reveal = Math.pow(reveal, 0.4);
 
                     if (reveal > 0) {
+                        // REVEALED IMAGE
                         const orig = originalPixels[y][x];
                         ditherCtx.fillStyle = `rgba(${orig.origR}, ${orig.origG}, ${orig.origB}, ${reveal})`;
                         ditherCtx.fillRect(screenX, screenY, pSize, pSize);
                     } else {
-                        if (newPixel === 1) ditherCtx.fillStyle = `rgba(18, 15, 23, 0.8)`;
-                        else ditherCtx.fillStyle = `rgba(0, 0, 0, 0)`;
+                        // UNREVEALED DITHER (Lowered opacity so fibers shine through)
+                        if (newPixel === 1) ditherCtx.fillStyle = `rgba(18, 15, 23, 0.4)`; // Lighter ink
+                        else ditherCtx.fillStyle = `rgba(0, 0, 0, 0)`; // Transparent paper
                         ditherCtx.fillRect(screenX, screenY, pSize, pSize);
                     }
                 }
