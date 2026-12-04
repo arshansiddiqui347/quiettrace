@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuietTrace | Enterprise Privacy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        /* BASE SETUP */
+        body {
+            margin: 0; padding: 0; min-height: 100vh;
+            background-color: #030305; color: #fff; font-family: 'Inter', sans-serif;
+            overflow-x: hidden; cursor: default;
+            /* Aurora Background */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 255, 136, 0.05), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(255, 51, 102, 0.05), transparent 40%);
+            background-size: 200% 200%;
+            animation: aurora 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes aurora {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* LAYOUT & SILK ENTRANCE */
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 50px 20px;
+            animation: silkEnter 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0; transform: translateY(30px);
+        }
+
+        @keyframes silkEnter {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HEADER */
+        .header {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5em; margin: 0; letter-spacing: -1px;
+            background: linear-gradient(180deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #666; font-size: 0.9em; margin-top: 10px; letter-spacing: 1px; text-transform: uppercase;}
+
+        .budget-display { text-align: right; }
+        .budget-display .label { font-size: 0.75em; color: #666; text-transform: uppercase; letter-spacing: 2px;}
+        .budget-display .val { font-family: 'JetBrains Mono'; font-size: 2em; color: #00ff88; margin-top: 5px;}
+
+        /* LIQUID GLASS PANELS */
+        .grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px;
+        }
+
+        .glass-panel {
+            background: rgba(15, 15, 20, 0.4);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px; padding: 40px 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            display: flex; flex-direction: column;
+            position: relative; overflow: hidden;
+            transition: border-color 0.5s;
+        }
+
+        .glass-panel:hover { border-color: rgba(255,255,255,0.15); }
+
+        /* FLASHLIGHT MODE on hover */
+        .glass-panel::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle 400px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.04), transparent 40%);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        .glass-panel:hover::before { opacity: 1; }
+
+        h2 { font-weight: 500; font-size: 1.1em; margin-top: 0; color: #eee; letter-spacing: 0.5px;}
+        p { color: #777; font-size: 0.9em; line-height: 1.6; margin-bottom: 30px; }
+
+        /* DATA DISPLAY */
+        .data-container { margin-bottom: 30px; }
+        .data-label { font-size: 0.75em; color: #666; text-transform: uppercase; letter-spacing: 2px;}
+        .data-value { 
+            font-size: 4em; font-family: 'JetBrains Mono'; font-weight: 700; margin: 15px 0; 
+            line-height: 1;
+        }
+        .data-value.green { color: #00ff88; }
+        .data-value.red { color: #ff3366; }
+        .data-value.white { color: #fff; }
+
+        /* JELLY BUTTONS */
+        .btn {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; padding: 16px 24px; border-radius: 12px; font-weight: 500; font-size: 0.95em;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            width: 100%; letter-spacing: 0.5px;
+        }
+        .btn:hover { background: rgba(255,255,255,0.08); transform: scale(1.02); border-color: rgba(255,255,255,0.2); }
+        .btn:active { transform: scale(0.96); }
+        
+        .btn-primary { background: #fff; color: #000; border: none; }
+        .btn-primary:hover { background: #ddd; box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+        .btn:disabled { background: rgba(255,255,255,0.01); color: #333; cursor: not-allowed; transform: none; box-shadow: none; border-color: rgba(255,255,255,0.02);}
+
+        /* SLIDER */
+        .slider-container { margin-bottom: 30px; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin: 15px 0; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+            background: #fff; cursor: pointer; margin-top: -8px; box-shadow: 0 0 15px rgba(255,255,255,0.3);
+            transition: transform 0.2s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: rgba(255,255,255,0.08); border-radius: 2px;
+        }
+
+        /* TERMINAL */
+        .terminal {
+            background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.03); border-radius: 12px;
+            padding: 20px; font-family: 'JetBrains Mono'; font-size: 0.8em; color: #666; 
+            flex: 1; overflow-y: auto; max-height: 200px;
+        }
+        .terminal div { margin-bottom: 8px; }
+        .text-success { color: #00ff88; }
+        .text-warn { color: #ffcc00; }
+        .text-error { color: #ff3366; }
+
+        /* GRAVITY PAGE (Responsive) */
+        @media (max-width: 1000px) {
+            .grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; gap: 30px; }
+            .budget-display { text-align: left; }
+            .logo { font-size: 2.5em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1 class="logo">QuietTrace.</h1>
+                <div class="subtitle">Privacy-Preserving Telemetry</div>
+            </div>
+            <div class="budget-display">
+                <div class="label">Privacy Budget Remaining</div>
+                <div class="val" id="global-budget">10.0 ε</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            
+            <!-- Column 1: Client -->
+            <div class="glass-panel">
+                <h2>1. Client Application</h2>
+                <p>Simulates 1,000 users. The local SDK filters PII before transmission.</p>
+                
+                <div class="data-container">
+                    <div class="data-label">True Errors (Hidden)</div>
+                    <div class="data-value white" id="true-errors">0</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generateTraffic()">Generate Users</button>
+                
+                <div style="font-family: 'JetBrains Mono'; font-size: 0.75em; color: #ff3366; margin-top: 20px; line-height: 2;">
+                    ✗ User IDs Blocked<br>
+                    ✗ IP Addresses Blocked<br>
+                    ✓ Error Category Allowed
+                </div>
+            </div>
+
+            <!-- Column 2: SDK -->
+            <div class="glass-panel">
+                <h2>2. Local Privacy Engine</h2>
+                <p>Applies the Laplace Mechanism on the user's device.</p>
+
+                <div class="slider-container">
+                    <div class="data-label">Sensitivity (Δf) = 5</div>
+                    <div style="margin-top: 15px;">
+                        <div class="data-label">Epsilon (ε) = <span id="eps-val" style="color: #fff;">1.0</span></div>
+                        <input type="range" id="epsilon" min="0.1" max="2.0" step="0.1" value="1.0" oninput="updateEpsilon()">
+                    </div>
+                </div>
+
+                <button class="btn" id="send-btn" onclick="processAndSend()" disabled>Process & Send</button>
+
+                <div class="terminal" id="sdk-log">
+                    <div>SDK Initialized...</div>
+                </div>
+            </div>
+
+            <!-- Column 3: Server -->
+            <div class="glass-panel">
+                <h2>3. Developer Dashboard</h2>
+                <p>Sanitized aggregate data received by the server.</p>
+
+                <div class="data-container">
+                    <div class="data-label">Sanitized Count (Noisy)</div>
+                    <div class="data-value red" id="noisy-errors">--</div>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.03); margin-top: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="data-label" style="margin:0;">Budget Spent:</span>
+                        <span id="budget-spent" style="font-family: 'JetBrains Mono'; color: #ffcc00; font-size: 1.1em;">0.0 ε</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Mouse Tracking for Flashlight Effect ---
+        const panels = document.querySelectorAll('.glass-panel');
+        panels.forEach(panel => {
+            panel.addEventListener('mousemove', e => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                panel.style.setProperty('--mouse-x', `${x}px`);
+                panel.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // --- QuietTrace Logic ---
+        let trueErrorCount = 0;
+        let totalBudget = 10.0;
+        let spentBudget = 0.0;
+
+        function secureLaplace(sensitivity, epsilon) {
+            const scale = sensitivity / epsilon;
+            const array = new Uint32Array(1);
+            window.crypto.getRandomValues(array);
+            const u = (array[0] / 4294967296) - 0.5; 
+            return -scale * Math.sign(u) * Math.log(1 - 2 * Math.abs(u));
+        }
+
+        function updateEpsilon() {
+            const eps = parseFloat(document.getElementById('epsilon').value);
+            document.getElementById('eps-val').innerText = eps.toFixed(1);
+        }
+
+        function logSDK(message, type = '') {
+            const log = document.getElementById('sdk-log');
+            const div = document.createElement('div');
+            div.className = type;
+            div.innerText = `> ${message}`;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // POUR SCROLL (Number Animation)
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                obj.innerHTML = (start + (end - start) * easeOut).toFixed(0);
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function generateTraffic() {
+            trueErrorCount = 0;
+            for (let i = 0; i < 1000; i++) {
+                trueErrorCount += Math.floor(Math.random() * 6); 
+            }
+            
+            const trueEl = document.getElementById('true-errors');
+            const currentVal = parseFloat(trueEl.innerText) || 0;
+            animateValue(trueEl, currentVal, trueErrorCount, 1000); // Pour effect
+
+            document.getElementById('send-btn').disabled = false;
+            logSDK(`Collected ${trueErrorCount} raw errors.`, 'text-success');
+        }
+
+        function processAndSend() {
+            const epsilon = parseFloat(document.getElementById('epsilon').value);
+
+            if (spentBudget + epsilon > totalBudget) {
+                logSDK("REJECTED: Privacy budget exceeded.", "text-error");
+                return;
+            }
+
+            logSDK(`Applying Laplace Mechanism (ε=${epsilon})...`, 'text-warn');
+            const noise = secureLaplace(5, epsilon);
+            const noisyResult = trueErrorCount + noise;
+
+            logSDK(`Transmitting aggregate...`, 'text-success');
+            spentBudget += epsilon;
+            
+            setTimeout(() => {
+                const noisyEl = document.getElementById('noisy-errors');
+                
+                // Pour Scroll effect for noisy data
+                let startTimestamp = null;
+                const start = 0;
+                const end = noisyResult;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / 800, 1);
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+                    noisyEl.innerHTML = (start + (end - start) * easeOut).toFixed(1);
+                    if (progress < 1) window.requestAnimationFrame(step);
+                };
+                window.requestAnimationFrame(step);
+
+                document.getElementById('budget-spent').innerText = `${spentBudget.toFixed(1)} ε`;
+                const remaining = totalBudget - spentBudget;
+                document.getElementById('global-budget').innerText = `${remaining.toFixed(1)} ε`;
+                
+                if (remaining <= 0) {
+                    document.getElementById('global-budget').style.color = "#ff3366";
+                    document.getElementById('send-btn').disabled = true;
+                    logSDK("Privacy budget exhausted.", "text-error");
+                }
+                document.getElementById('send-btn').disabled = true;
+            }, 800);
+        }
+    </script>
+</body>
+</html>
