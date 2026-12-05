@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuietTrace — The Laboratory</title>
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
+<style>
+/* ============================================================
+   QuietTrace — shared design system (v2.2 — SEMANTIC nature palette)
+   Six nature environments, each mapped to SIX SEMANTIC ROLES so a
+   page never collapses to one hue — every role carries meaning:
+
+     forest-night  → backgrounds, voids, depth
+     moss          → primary accent, positive states, navigation
+     heather       → scientific data, distributions, math surfaces
+     autumn-rust   → warnings, rejected events, breaches
+     honey         → highlights, interactions, hover, count-up focus
+     birch         → typography, contrast, truth values, release values
+
+   Per-page / per-scene / per-experiment themes override the SAME six
+   role tokens, so "accepted" is always moss, "rejected" always rust,
+   "released" always birch — but the surrounding atmosphere differs.
+   ============================================================ */
+:root {
+  /* ── DEFAULT role palette (forest night) — overridden per theme ── */
+  --role-bg:      #0a0d0a;   /* forest night */
+  --role-bg-2:    #121812;   /* pine shadow */
+  --role-accent:  #6b9e7a;   /* moss */
+  --role-accent-2:#8ab598;   /* moss sunlit */
+  --role-sci:     #7d6b8a;   /* heather */
+  --role-sci-2:   #9a87a8;   /* heather bloom */
+  --role-warn:    #b5633a;   /* autumn rust */
+  --role-warn-2:  #c47550;   /* terracotta */
+  --role-hi:      #d4a657;   /* honey */
+  --role-hi-2:    #e0b86a;   /* honey lit */
+  --role-ink:     #f4ede0;   /* birch */
+  --role-ink-dim: #d8d0bd;   /* birch bark */
+
+  /* ── typography greys (constant across themes for legibility) ── */
+  --c-title:  #f4ede0;   /* birch */
+  --c-text:   #c9c2b0;   /* dry grass */
+  --c-muted:  #8a8270;   /* lichen grey */
+  --c-faint:  #5a5347;   /* bark shadow */
+  --c-border: rgba(180, 165, 130, 0.16);
+  --c-border-strong: rgba(200, 185, 145, 0.36);
+
+  /* ── legacy aliases (map to default role tokens; kept for back-compat) ── */
+  --p1-bg: var(--role-bg);
+  --p1-cyan: var(--role-accent);
+  --p1-cyan-soft: rgba(107, 158, 122, 0.5);
+  --p1-violet: var(--role-sci);
+  --p1-violet-2: var(--role-sci-2);
+  --p1-silver: var(--role-ink-dim);
+  --p1-warm: var(--role-hi);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   THEME OVERRIDES — each sets all six role tokens.
+   The base hue recipe per environment:
+     forest  → bg #0a0d0a, accent moss,    sci heather, warn rust,  hi honey, ink birch
+     moss    → bg #08120f, accent moss-lit,sci lichen,  warn rust,  hi honey, ink birch
+     stone   → bg #0c0f14, accent slate,   sci slate-2, warn rust,  hi honey, ink birch  (granite)
+     twilight→ bg #120c14, accent heather, sci rose-bay,warn rust,  hi honey, ink birch  (moor)
+     autumn  → bg #140d0a, accent rust,    sci honey,   warn rust-2,hi honey, ink birch  (rotting log)
+     fern    → bg #0a120c, accent fern,    sci moss,    warn rust,  hi honey, ink birch  (glade)
+   ───────────────────────────────────────────────────────────── */
+
+/* Page 01 — forest night (default above). body.theme-p1 uses root defaults. */
+body.theme-p1 {
+  --role-bg:#0a0d0a; --role-bg-2:#121812;
+  --role-accent:#6b9e7a; --role-accent-2:#8ab598;
+  --role-sci:#7d6b8a; --role-sci-2:#9a87a8;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#f4ede0; --role-ink-dim:#d8d0bd;
+}
+
+/* Page 02 scenes */
+body.theme-s1 { /* Problem — autumn / rotting log */
+  --role-bg:#140d0a; --role-bg-2:#1f1410;
+  --role-accent:#b5633a; --role-accent-2:#c47550;
+  --role-sci:#d4a657; --role-sci-2:#e0b86a;
+  --role-warn:#8a4a2a; --role-warn-2:#b5633a;
+  --role-hi:#d4a657; --role-hi-2:#e8c074;
+  --role-ink:#f4ede0; --role-ink-dim:#d8c4ad;
+}
+body.theme-s2 { /* Filtering — moss / streambed */
+  --role-bg:#08120f; --role-bg-2:#0e1c17;
+  --role-accent:#6b9e7a; --role-accent-2:#8ab598;
+  --role-sci:#5a9e8a; --role-sci-2:#7ab5a3;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#e8e6d8; --role-ink-dim:#cfcdb8;
+}
+body.theme-s3 { /* Contribution — stone / granite + sun */
+  --role-bg:#0c0f14; --role-bg-2:#141922;
+  --role-accent:#6b7a8a; --role-accent-2:#8896a8;
+  --role-sci:#7d8a9a; --role-sci-2:#9aa6b5;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#d8d0bd; --role-ink-dim:#c0b8a4;
+}
+body.theme-s4 { /* DP — twilight moor / heather */
+  --role-bg:#120c14; --role-bg-2:#1c1320;
+  --role-accent:#7d6b8a; --role-accent-2:#9a87a8;
+  --role-sci:#c08a8a; --role-sci-2:#d4a3a3;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#f4ede0; --role-ink-dim:#e0d8c8;
+}
+body.theme-s5 { /* Result — fern glade / sunlit */
+  --role-bg:#0a120c; --role-bg-2:#101d14;
+  --role-accent:#5a8a5a; --role-accent-2:#7aa87a;
+  --role-sci:#6b9e7a; --role-sci-2:#8ab598;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e8c074;
+  --role-ink:#f4ede0; --role-ink-dim:#d8d0bd;
+}
+
+/* Page 03 experiments */
+body.theme-e1 { /* Telemetry — moss/lichen */
+  --role-bg:#08120f; --role-bg-2:#0e1c17;
+  --role-accent:#6b9e7a; --role-accent-2:#8ab598;
+  --role-sci:#5a9e8a; --role-sci-2:#7ab5a3;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#f4ede0; --role-ink-dim:#d8d0bd;
+}
+body.theme-e2 { /* DP Engine — heather/rose-bay */
+  --role-bg:#120c14; --role-bg-2:#1c1320;
+  --role-accent:#7d6b8a; --role-accent-2:#9a87a8;
+  --role-sci:#c08a8a; --role-sci-2:#d4a3a3;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#f4ede0; --role-ink-dim:#e0d8c8;
+}
+body.theme-e3 { /* Budget — honey/amber-sap */
+  --role-bg:#140f08; --role-bg-2:#1f180e;
+  --role-accent:#d4a657; --role-accent-2:#e0b86a;
+  --role-sci:#b5854a; --role-sci-2:#c89a5e;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#e8c074; --role-hi-2:#f0d090;
+  --role-ink:#f4ede0; --role-ink-dim:#e8d8b8;
+}
+body.theme-e4 { /* Utility — terracotta/slate */
+  --role-bg:#140d0c; --role-bg-2:#1f1614;
+  --role-accent:#c47550; --role-accent-2:#d4886a;
+  --role-sci:#6b7a8a; --role-sci-2:#8896a8;
+  --role-warn:#8a4a2a; --role-warn-2:#b5633a;
+  --role-hi:#d4a657; --role-hi-2:#e0b86a;
+  --role-ink:#f4ede0; --role-ink-dim:#d8c8b8;
+}
+body.theme-e5 { /* Inspector — fern/moss + birch */
+  --role-bg:#0a120c; --role-bg-2:#101d14;
+  --role-accent:#5a8a5a; --role-accent-2:#7aa87a;
+  --role-sci:#6b9e7a; --role-sci-2:#8ab598;
+  --role-warn:#b5633a; --role-warn-2:#c47550;
+  --role-hi:#d4a657; --role-hi-2:#e8c074;
+  --role-ink:#f4ede0; --role-ink-dim:#d8d0bd;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+  font-family: var(--font-sans);
+  background: var(--role-bg);
+  color: var(--c-text);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 1.2s var(--ease);
+}
+::selection { background: var(--role-accent); color: var(--role-bg); }
+
+/* ── page theme classes (set on <body>) — each overrides role tokens ── */
+body.theme-p1, body.theme-s1, body.theme-s2, body.theme-s3, body.theme-s4, body.theme-s5,
+body.theme-e1, body.theme-e2, body.theme-e3, body.theme-e4, body.theme-e5 {
+  background: var(--role-bg);
+}
+
+/* ── Shared atmosphere layers (all pages) ── */
+.qt-bg-fibers { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; }
+.qt-bg-fibers canvas { display: block; width: 100% !important; height: 100% !important; }
+.qt-dither-veil { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.qt-bg-tint {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(8,12,10,0.6) 100%);
+  transition: background 1.2s var(--ease);
+}
+.qt-scene { position: relative; z-index: 5; }
+.qt-scene.full { position: fixed; inset: 0; z-index: 4; }
+
+/* ── Custom cursor (accent = moss) ─── */
+.qt-cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border: 1px solid var(--role-accent); border-radius: 50%;
+  mix-blend-mode: screen; transition: width .25s var(--ease), height .25s var(--ease),
+    margin .25s var(--ease), border-color .25s var(--ease), background .25s var(--ease);
+}
+.qt-cursor.hot { width: 52px; height: 52px; margin: -26px 0 0 -26px; background: color-mix(in srgb, var(--role-accent) 14%, transparent); border-color: var(--role-accent); }
+.qt-cursor-dot {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--role-accent); border-radius: 50%;
+}
+@media (hover: none), (pointer: coarse) { .qt-cursor, .qt-cursor-dot { display: none; } }
+
+/* ── Navigation ─── */
+.qt-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px clamp(20px, 5vw, 60px);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: color-mix(in srgb, var(--role-bg) 55%, transparent);
+  border-bottom: 1px solid var(--c-border);
+  transition: background .6s var(--ease), border-color .6s var(--ease);
+}
+.qt-logo { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--role-ink); letter-spacing: 0.5px; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.qt-logo .mark { width: 22px; height: 22px; position: relative; }
+.qt-logo .mark::before, .qt-logo .mark::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--role-accent); border-radius: 50%; }
+.qt-logo .mark::after { transform: scale(0.45); background: var(--role-sci); border-color: var(--role-sci); }
+.qt-logo .accent { color: var(--role-accent); }
+.qt-nav-links { display: flex; gap: 6px; list-style: none; align-items: center; }
+.qt-nav-links a {
+  color: var(--c-muted); text-decoration: none; font-size: 11px;
+  letter-spacing: 2.5px; text-transform: uppercase; transition: color .3s var(--ease);
+  padding: 8px 14px; border-radius: 2px; position: relative;
+}
+.qt-nav-links a:hover, .qt-nav-links a.active { color: var(--role-accent); }
+.qt-nav-links a.active::after { content: ''; position: absolute; bottom: 2px; left: 14px; right: 14px; height: 1px; background: var(--role-accent); }
+.qt-nav-num { font-family: var(--font-mono); font-size: 9px; color: var(--c-faint); margin-right: 6px; }
+@media (max-width: 720px) { .qt-nav-links a:not(.qt-nav-cta) { display: none; } }
+
+/* ── Page transition overlay ─── */
+.qt-transition {
+  position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+  background: var(--role-bg); transform: translateY(100%);
+  transition: transform .7s var(--ease);
+}
+.qt-transition.active { transform: translateY(0); pointer-events: all; }
+.qt-transition.done { transform: translateY(-100%); }
+
+/* ── Typography primitives ─── */
+main { position: relative; z-index: 10; }
+.qt-kicker { font-size: clamp(10px, 1.3vw, 12px); color: var(--role-accent); letter-spacing: 5px; text-transform: uppercase; margin-bottom: 24px; text-shadow: 0 2px 12px rgba(8,12,10,0.9); }
+.qt-kicker .dot { margin: 0 10px; color: var(--role-sci); }
+.qt-h1 { font-family: var(--font-serif); font-size: clamp(48px, 11vw, 130px); font-weight: 900; line-height: 0.98; color: var(--role-ink); letter-spacing: -2px; text-shadow: 0 0 60px color-mix(in srgb, var(--role-accent) 35%, transparent); }
+.qt-h1 .accent { color: var(--role-accent); }
+.qt-h2 { font-family: var(--font-serif); font-size: clamp(28px, 5vw, 52px); font-weight: 700; line-height: 1.12; color: var(--role-ink); letter-spacing: -0.5px; text-shadow: 0 2px 24px rgba(8,12,10,0.85); }
+.qt-h3 { font-family: var(--font-serif); font-size: clamp(20px, 2.8vw, 30px); font-weight: 700; color: var(--role-ink); line-height: 1.2; }
+.qt-lead { font-size: clamp(15px, 1.8vw, 18px); color: var(--c-text); max-width: 700px; text-shadow: 0 2px 16px rgba(8,12,10,0.85); }
+.qt-body { font-size: 15px; color: var(--c-text); }
+.qt-mono { font-family: var(--font-mono); font-size: 13px; color: var(--role-sci); letter-spacing: 1px; }
+.qt-math { font-family: var(--font-serif); font-style: italic; color: var(--role-ink); }
+
+/* ── Buttons (primary = scientific/heather for action; ghost hovers to moss) ─── */
+.qt-btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 15px 30px; font-size: 12px;
+  letter-spacing: 2.5px; text-transform: uppercase; text-decoration: none;
+  border-radius: 2px; transition: all .35s var(--ease); font-weight: 500; cursor: pointer;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: none; font-family: var(--font-sans);
+}
+.qt-btn-primary { background: var(--role-sci); color: var(--role-bg); }
+.qt-btn-primary:hover { background: var(--role-sci-2); transform: translateY(-2px); box-shadow: 0 10px 40px color-mix(in srgb, var(--role-sci) 50%, transparent); }
+.qt-btn-ghost { border: 1px solid var(--c-border-strong); color: var(--c-text); background: color-mix(in srgb, var(--role-bg) 40%, transparent); }
+.qt-btn-ghost:hover { border-color: var(--role-accent); color: var(--role-accent); background: color-mix(in srgb, var(--role-accent) 8%, transparent); }
+.qt-btn .arrow { transition: transform .3s var(--ease); }
+.qt-btn:hover .arrow { transform: translateX(4px); }
+
+/* ── Layout helpers ─── */
+.qt-section { padding: clamp(80px, 12vh, 140px) clamp(20px, 5vw, 80px); max-width: 1400px; margin: 0 auto; position: relative; }
+.qt-section-narrow { max-width: 920px; }
+.qt-row { display: flex; gap: 40px; flex-wrap: wrap; }
+.qt-grid { display: grid; gap: 24px; }
+.qt-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--c-border-strong), transparent); margin: clamp(60px,10vh,120px) 0; }
+
+/* ── Scroll reveal (staggered) ─── */
+.qt-reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.qt-reveal.visible { opacity: 1; transform: translateY(0); }
+.qt-reveal-delay-1 { transition-delay: .12s; }
+.qt-reveal-delay-2 { transition-delay: .24s; }
+.qt-reveal-delay-3 { transition-delay: .36s; }
+.qt-reveal-delay-4 { transition-delay: .48s; }
+
+/* ── Word-by-word text reveal ─── */
+.qt-word-reveal { display: inline-block; overflow: hidden; }
+.qt-word-reveal span { display: inline-block; transform: translateY(110%); transition: transform .8s var(--ease); }
+.qt-word-reveal.visible span { transform: translateY(0); }
+
+/* ── Animated number (count-up) ─── */
+.qt-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; display: inline-block; }
+
+/* ── Hero ─── */
+.qt-hero {
+  min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 0 clamp(20px, 5vw, 80px); max-width: 1400px; margin: 0 auto;
+}
+.qt-hero .qt-kicker, .qt-hero .qt-h1, .qt-hero .qt-lead, .qt-hero .qt-cta-row { opacity: 0; animation: qtFadeUp .9s var(--ease) forwards; }
+.qt-hero .qt-kicker { animation-delay: .2s; }
+.qt-hero .qt-h1 { animation-delay: .4s; }
+.qt-hero .qt-lead { animation-delay: .6s; }
+.qt-hero .qt-cta-row { animation-delay: .8s; }
+@keyframes qtFadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.qt-scroll-hint {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  color: var(--c-faint); font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  opacity: 0; animation: qtFadeUp 1s var(--ease) 1.2s forwards; text-align: center;
+}
+.qt-scroll-hint::after { content: ''; display: block; width: 1px; height: 28px; background: var(--role-accent); margin: 12px auto 0; animation: qtScrollPulse 2s ease-in-out infinite; }
+@keyframes qtScrollPulse { 0%,100% { opacity: .3; transform: scaleY(.6); } 50% { opacity: 1; transform: scaleY(1); } }
+
+/* ── Atmospheric scene transition (forest→stone→twilight→autumn) ──
+   A second radial tint layer that cross-fades its hue with the theme,
+   giving each environment warm/cool depth instead of a flat flat swap. */
+.qt-atmos {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--role-accent) 8%, transparent) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, color-mix(in srgb, var(--role-sci) 6%, transparent) 0%, transparent 65%);
+  transition: background 1.4s var(--ease);
+  mix-blend-mode: screen;
+}
+
+/* ── Footer ─── */
+.qt-footer {
+  border-top: 1px solid var(--c-border); padding: 40px clamp(20px, 5vw, 80px);
+  max-width: 1400px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+  position: relative; z-index: 10; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.qt-footer-left { font-size: 11px; color: var(--c-faint); letter-spacing: 1.5px; text-transform: uppercase; }
+.qt-footer-right { font-family: var(--font-mono); font-size: 10px; color: var(--c-faint); letter-spacing: 2px; }
+
+/* ── WebGL fallback ─── */
+.qt-fallback { display: none; position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at 30% 20%, var(--role-bg-2) 0%, var(--role-bg) 60%); }
+
+/* ── Loading state ─── */
+.qt-loading { position: relative; }
+.qt-loading::after {
+  content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--role-accent) 8%, transparent), transparent);
+  animation: qtShimmer 1.4s infinite; pointer-events: none;
+}
+@keyframes qtShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* ── Rejection-reasons breakdown (lab exp1) ──
+   Per-rule bars animate width on update; rejected events stream into a
+   live feed. Each rule carries its own hue tending toward rust (warn). */
+.qt-reject-breakdown {
+  margin-top: 18px; padding: 18px 20px;
+  background: color-mix(in srgb, var(--role-bg) 60%, transparent);
+  border: 1px solid var(--c-border); border-radius: 2px;
+}
+.qt-reject-breakdown .qt-rb-title {
+  font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--role-warn);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.qt-reject-breakdown .qt-rb-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--role-warn); box-shadow: 0 0 8px var(--role-warn); }
+.qt-rb-grid { display: grid; gap: 10px; }
+.qt-rb-rule { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; }
+.qt-rb-rule .qt-rb-label { font-size: 12px; color: var(--c-text); display: flex; align-items: baseline; gap: 8px; }
+.qt-rb-rule .qt-rb-label .qt-rb-key { font-family: var(--font-mono); font-size: 10px; color: var(--c-faint); }
+.qt-rb-rule .qt-rb-count { font-family: var(--font-mono); font-size: 13px; color: var(--role-warn-2); font-variant-numeric: tabular-nums; text-align: right; min-width: 3ch; }
+.qt-rb-bar { grid-column: 1 / -1; height: 3px; background: color-mix(in srgb, var(--c-faint) 30%, transparent); border-radius: 2px; overflow: hidden; }
+.qt-rb-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--role-warn), var(--role-warn-2)); transition: width .7s var(--ease); }
+.qt-reject-feed {
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--c-border);
+  font-family: var(--font-mono); font-size: 11px; color: var(--c-muted); line-height: 1.7;
+  max-height: 96px; overflow: hidden; position: relative;
+}
+.qt-reject-feed::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30px; background: linear-gradient(transparent, var(--role-bg)); }
+.qt-reject-feed .qt-rf-item { opacity: 0; animation: qtFeedIn .5s var(--ease) forwards; }
+.qt-reject-feed .qt-rf-item .qt-rf-rule { color: var(--role-warn-2); }
+.qt-reject-feed .qt-rf-item .qt-rf-why { color: var(--c-faint); }
+@keyframes qtFeedIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ── Responsive ─── */
+@media (max-width: 720px) {
+  .qt-section { padding: 70px 20px; }
+  .qt-hero { padding: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .qt-reveal { opacity: 1; transform: none; }
+  .qt-word-reveal span { transform: translateY(0); }
+  .qt-hero .qt-kicker, .qt-hero .qt-h1, .qt-hero .qt-lead, .qt-hero .qt-cta-row { opacity: 1; }
+}
+
+</style>
+<style>
+  body { background: var(--role-bg); }
+  .qt-lab { padding: 120px clamp(20px,5vw,80px) 80px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 10; }
+  .qt-exp { margin-top: clamp(60px,10vh,110px); border: 1px solid var(--c-border); background: rgba(10,8,22,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 4px; overflow: hidden; transition: border-color .6s var(--ease); }
+  .qt-exp.e1 { --ea: var(--role-accent); --eb: var(--role-sci); }
+  .qt-exp.e2 { --ea: var(--role-accent); --eb: var(--role-sci); }
+  .qt-exp.e3 { --ea: var(--role-accent); --eb: var(--role-sci); }
+  .qt-exp.e4 { --ea: var(--role-accent); --eb: var(--role-sci); }
+  .qt-exp.e5 { --ea: var(--role-accent); --eb: var(--role-sci); }
+  .qt-exp.in-view { border-color: var(--ea); box-shadow: 0 0 40px rgba(125,107,138,0.1); }
+  .qt-exp-header { padding: 28px 32px; border-bottom: 1px solid var(--c-border); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+  .qt-exp-num { font-family: var(--font-mono); font-size: 11px; color: var(--ea); letter-spacing: 3px; transition: color .6s var(--ease); }
+  .qt-exp-title { font-family: var(--font-serif); font-size: clamp(20px,2.6vw,30px); color: var(--c-title); margin-top: 6px; }
+  .qt-exp-desc { font-size: 13px; color: var(--c-muted); max-width: 600px; margin-top: 8px; }
+  .qt-exp-body { padding: 28px 32px; }
+  .qt-exp-controls { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; margin-bottom: 24px; }
+  .qt-ctrl { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+  .qt-ctrl label { font-size: 10px; color: var(--c-faint); letter-spacing: 2px; text-transform: uppercase; }
+  .qt-ctrl input[type=range]{ -webkit-appearance: none; appearance: none; width: 100%; height: 2px; background: var(--c-border-strong); outline: none; }
+  .qt-ctrl input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px;height:14px;border-radius:50%;background:var(--ea);cursor:pointer;box-shadow:0 0 10px var(--ea); }
+  .qt-ctrl input[type=range]::-moz-range-thumb{ width:14px;height:14px;border:none;border-radius:50%;background:var(--ea);cursor:pointer; }
+  .qt-ctrl .val { font-family: var(--font-mono); font-size: 13px; color: var(--ea); }
+  .qt-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--c-border); border: 1px solid var(--c-border); margin-bottom: 24px; }
+  .qt-stat { background: rgba(8,12,10,0.7); padding: 18px 16px; }
+  .qt-stat .k { font-size: 10px; color: var(--c-faint); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .qt-stat .v { font-family: var(--font-mono); font-size: clamp(18px,2.2vw,24px); color: var(--c-title); font-variant-numeric: tabular-nums; }
+  .qt-stat .v.warn { color: var(--c-accent-warn, #d4a657); } .qt-stat .v.bad { color: #b5633a; } .qt-stat .v.ok { color: #6b9e7a; }
+  .qt-3d-canvas { width: 100%; height: 320px; background: rgba(8,12,10,0.4); border: 1px solid var(--c-border); position: relative; }
+  .qt-run-btn { background: var(--ea); color: #050816; border: none; padding: 11px 22px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 2px; font-family: var(--font-sans); font-weight: 600; transition: all .3s var(--ease); }
+  .qt-run-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .qt-run-btn.ghost { background: transparent; border: 1px solid var(--c-border-strong); color: var(--c-text); }
+  .qt-run-btn.ghost:hover { border-color: var(--ea); color: var(--ea); transform: none; }
+  .qt-math-box { font-family: var(--font-serif); font-style: italic; color: var(--c-title); padding: 14px 20px; border: 1px solid var(--c-border); background: rgba(125,107,138,0.05); margin: 16px 0; font-size: 16px; }
+  .qt-note { font-size: 12px; color: #d4a657; margin-top: 12px; line-height: 1.5; }
+  .qt-inspector-detail { margin-top: 16px; padding: 18px; border: 1px solid var(--c-border); background: rgba(8,12,10,0.5); min-height: 80px; }
+  .qt-inspector-detail h4 { font-family: var(--font-mono); font-size: 11px; color: var(--role-accent); letter-spacing: 2px; margin-bottom: 8px; }
+  .qt-inspector-detail p { font-size: 13px; color: var(--c-text); }
+  .qt-empty { color: var(--c-muted); font-size: 13px; font-style: italic; }
+  @media (max-width: 640px){ .qt-exp-header, .qt-exp-body { padding: 20px; } .qt-3d-canvas { height: 240px; } }
+</style>
+</head>
+<body class="theme-e1">
+
+<div class="qt-bg-fibers"></div>
+<canvas class="qt-dither-veil"></canvas>
+<div class="qt-bg-tint"></div>
+<div class="qt-atmos"></div>
+<div class="qt-fallback"></div>
+<div class="qt-transition"></div>
+
+<nav class="qt-nav">
+  <a href="index.html" class="qt-logo" data-transition><span class="mark"></span>Quiet<span class="accent">Trace</span></a>
+  <ul class="qt-nav-links">
+    <li><a href="index.html" data-page="intro" data-transition><span class="qt-nav-num">01</span>Introduction</a></li>
+    <li><a href="experience.html" data-page="experience" data-transition><span class="qt-nav-num">02</span>Experience</a></li>
+    <li><a href="laboratory.html" data-page="laboratory" data-transition><span class="qt-nav-num">03</span>Laboratory</a></li>
+  </ul>
+</nav>
+
+<main>
+<section class="qt-lab">
+  <div class="qt-reveal">
+    <div class="qt-kicker">The Laboratory</div>
+    <h2 class="qt-h2">Experience the mathematics yourself.</h2>
+    <p class="qt-lead" style="margin-top:18px;">Five working experiments, each with its own 3D visualization. Tune the parameters, run real Laplace releases, watch the privacy budget deplete, and inspect the full simulated pipeline. Every animation is driven by the actual calculation.</p>
+    <p class="qt-note" style="margin-top:16px;">⚠ Noise is drawn from a non-cryptographic PRNG (Mulberry32) for educational visualization. A production DP system must use a CSPRNG. The mathematics is real; only the randomness source is simplified. Sliders set parameters only — buttons trigger computation, so moving a control never regenerates noise or spends budget.</p>
+  </div>
+
+  <!-- ─── EXP 01: TELEMETRY SIMULATOR ─── -->
+  <div class="qt-exp e1 qt-reveal" id="exp1">
+    <div class="qt-exp-header">
+      <div>
+        <div class="qt-exp-num">EXPERIMENT 01 · TELEMETRY</div>
+        <div class="qt-exp-title">Telemetry Simulator</div>
+        <div class="qt-exp-desc">Synthetic users generate events with real properties. The SDK allowlist rejects disallowed fields; the contribution cap bounds per-user events. Watch the 3D pipeline produce an aggregate.</div>
+      </div>
+      <button class="qt-run-btn" id="exp1-run">Run period</button>
+    </div>
+    <div class="qt-exp-body">
+      <div class="qt-exp-controls">
+        <div class="qt-ctrl"><label>Users</label><input type="range" id="exp1-users" min="10" max="200" value="60"><span class="val" id="exp1-users-v">60</span></div>
+        <div class="qt-ctrl"><label>Event rate</label><input type="range" id="exp1-rate" min="0.5" max="3" step="0.1" value="1.4"><span class="val" id="exp1-rate-v">1.4</span></div>
+        <div class="qt-ctrl"><label>Cap k</label><input type="range" id="exp1-k" min="1" max="15" value="5"><span class="val" id="exp1-k-v">5</span></div>
+      </div>
+      <div class="qt-3d-canvas" id="exp1-canvas"></div>
+      <div class="qt-stat-row" style="margin-top:16px;">
+        <div class="qt-stat"><div class="k">Raw events</div><div class="v" id="s-raw">0</div></div>
+        <div class="qt-stat"><div class="k">Accepted</div><div class="v ok" id="s-acc">0</div></div>
+        <div class="qt-stat"><div class="k">Rejected (allowlist)</div><div class="v bad" id="s-rej">0</div></div>
+        <div class="qt-stat"><div class="k">Capped (over k)</div><div class="v warn" id="s-cap">0</div></div>
+      </div>
+      <!-- Rejection-reasons breakdown: explains WHY the rejected count is what it is.
+           Each rule shows its share of rejections; recent rejects stream below. -->
+      <div class="qt-reject-breakdown" id="exp1-reject">
+        <div class="qt-rb-title">Why events were rejected · per allowlist rule</div>
+        <div class="qt-rb-grid" id="exp1-rb-grid"><!-- rule rows injected by JS --></div>
+        <div class="qt-reject-feed" id="exp1-rf-feed"><!-- recent rejects stream here --></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── EXP 02: DP ENGINE ─── -->
+  <div class="qt-exp e2 qt-reveal" id="exp2">
+    <div class="qt-exp-header">
+      <div>
+        <div class="qt-exp-num">EXPERIMENT 02 · DIFFERENTIAL PRIVACY</div>
+        <div class="qt-exp-title">Differential Privacy Engine</div>
+        <div class="qt-exp-desc">Tune ε. The 3D Laplace distribution surface morphs in real time. Run a release to sample noise and update the released value. Trials accumulate as floating bars.</div>
+      </div>
+      <button class="qt-run-btn" id="exp2-run">Release</button>
+    </div>
+    <div class="qt-exp-body">
+      <div class="qt-exp-controls">
+        <div class="qt-ctrl"><label>True count f(D)</label><input type="range" id="exp2-truth" min="10" max="500" value="120"><span class="val" id="exp2-truth-v">120</span></div>
+        <div class="qt-ctrl"><label>Sensitivity Δf = k</label><input type="range" id="exp2-sens" min="1" max="15" value="5"><span class="val" id="exp2-sens-v">5</span></div>
+        <div class="qt-ctrl"><label>Epsilon ε</label><input type="range" id="exp2-eps" min="0.05" max="5" step="0.05" value="0.5"><span class="val" id="exp2-eps-v">0.50</span></div>
+      </div>
+      <div class="qt-math-box">M(D) = f(D) + Laplace(0, Δf / ε) &nbsp;→&nbsp; b = <span id="exp2-b">10.00</span></div>
+      <div class="qt-3d-canvas" id="exp2-canvas"></div>
+      <div class="qt-stat-row" style="margin-top:16px;">
+        <div class="qt-stat"><div class="k">True aggregate</div><div class="v" id="e2-true">120</div></div>
+        <div class="qt-stat"><div class="k">Noise added</div><div class="v warn" id="e2-noise">—</div></div>
+        <div class="qt-stat"><div class="k">Released value</div><div class="v ok" id="e2-rel">—</div></div>
+        <div class="qt-stat"><div class="k">Absolute error</div><div class="v" id="e2-err">—</div></div>
+        <div class="qt-stat"><div class="k">Releases run</div><div class="v" id="e2-count">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── EXP 03: PRIVACY BUDGET ─── -->
+  <div class="qt-exp e3 qt-reveal" id="exp3">
+    <div class="qt-exp-header">
+      <div>
+        <div class="qt-exp-num">EXPERIMENT 03 · PRIVACY BUDGET</div>
+        <div class="qt-exp-title">Privacy Budget</div>
+        <div class="qt-exp-desc">Each release spends ε under sequential composition. The 3D reservoir drains with each spend. Only the Spend button consumes budget — moving sliders never does.</div>
+      </div>
+      <div>
+        <button class="qt-run-btn ghost" id="exp3-reset">Reset</button>
+        <button class="qt-run-btn" id="exp3-spend">Spend ε</button>
+      </div>
+    </div>
+    <div class="qt-exp-body">
+      <div class="qt-exp-controls">
+        <div class="qt-ctrl"><label>Total budget ε<sub>total</sub></label><input type="range" id="exp3-total" min="0.5" max="10" step="0.1" value="2"><span class="val" id="exp3-total-v">2.00</span></div>
+        <div class="qt-ctrl"><label>Per-release ε</label><input type="range" id="exp3-per" min="0.05" max="2" step="0.05" value="0.3"><span class="val" id="exp3-per-v">0.30</span></div>
+      </div>
+      <div class="qt-3d-canvas" id="exp3-canvas"></div>
+      <div class="qt-stat-row" style="margin-top:16px;">
+        <div class="qt-stat"><div class="k">Total budget</div><div class="v" id="e3-total">2.00</div></div>
+        <div class="qt-stat"><div class="k">Spent</div><div class="v warn" id="e3-spent">0.00</div></div>
+        <div class="qt-stat"><div class="k">Remaining</div><div class="v ok" id="e3-remain">2.00</div></div>
+        <div class="qt-stat"><div class="k">Releases</div><div class="v" id="e3-count">0</div></div>
+        <div class="qt-stat"><div class="k">Status</div><div class="v ok" id="e3-status">OK</div></div>
+      </div>
+      <p class="qt-note">⚠ Repeatedly querying the same data without accounting for privacy loss is dangerous: many small releases compose into a large total. The user-configured budget here is a policy choice, not a universal privacy limit — real systems also use Rényi/zCDP for tighter composition.</p>
+    </div>
+  </div>
+
+  <!-- ─── EXP 04: UTILITY VS PRIVACY ─── -->
+  <div class="qt-exp e4 qt-reveal" id="exp4">
+    <div class="qt-exp-header">
+      <div>
+        <div class="qt-exp-num">EXPERIMENT 04 · UTILITY VS PRIVACY</div>
+        <div class="qt-exp-title">Utility vs Privacy</div>
+        <div class="qt-exp-desc">Run many trials at a chosen ε. The 3D scatter shows released values spread around the truth plane. Smaller ε → wider spread → stronger privacy, lower utility.</div>
+      </div>
+      <button class="qt-run-btn" id="exp4-run">Run trials</button>
+    </div>
+    <div class="qt-exp-body">
+      <div class="qt-exp-controls">
+        <div class="qt-ctrl"><label>True count</label><input type="range" id="exp4-truth" min="20" max="500" value="150"><span class="val" id="exp4-truth-v">150</span></div>
+        <div class="qt-ctrl"><label>Sensitivity</label><input type="range" id="exp4-sens" min="1" max="15" value="5"><span class="val" id="exp4-sens-v">5</span></div>
+        <div class="qt-ctrl"><label>Epsilon ε</label><input type="range" id="exp4-eps" min="0.05" max="5" step="0.05" value="0.5"><span class="val" id="exp4-eps-v">0.50</span></div>
+        <div class="qt-ctrl"><label>Trials</label><input type="range" id="exp4-trials" min="20" max="400" step="10" value="150"><span class="val" id="exp4-trials-v">150</span></div>
+      </div>
+      <div class="qt-3d-canvas" id="exp4-canvas" style="height:360px;"></div>
+      <div class="qt-stat-row" style="margin-top:16px;">
+        <div class="qt-stat"><div class="k">True aggregate</div><div class="v" id="e4-true">150</div></div>
+        <div class="qt-stat"><div class="k">Noise scale b</div><div class="v" id="e4-b">10.00</div></div>
+        <div class="qt-stat"><div class="k">Mean abs error</div><div class="v warn" id="e4-mae">—</div></div>
+        <div class="qt-stat"><div class="k">RMSE</div><div class="v" id="e4-rmse">—</div></div>
+        <div class="qt-stat"><div class="k">Trials run</div><div class="v" id="e4-count">0</div></div>
+      </div>
+      <p class="qt-note">Each point is one noisy release. No single release must be close to the truth — privacy comes precisely from the spread. The MAE tracks b = Δf/ε.</p>
+    </div>
+  </div>
+
+  <!-- ─── EXP 05: SYSTEM INSPECTOR ─── -->
+  <div class="qt-exp e5 qt-reveal" id="exp5">
+    <div class="qt-exp-header">
+      <div>
+        <div class="qt-exp-num">EXPERIMENT 05 · SYSTEM INSPECTOR</div>
+        <div class="qt-exp-title">System Inspector</div>
+        <div class="qt-exp-desc">The full simulated pipeline as clickable 3D stage nodes. Select a stage to inspect its data contract — what enters, what leaves, what is discarded, what math applies.</div>
+      </div>
+      <button class="qt-run-btn" id="exp5-run">Replay pipeline</button>
+    </div>
+    <div class="qt-exp-body">
+      <div class="qt-exp-controls">
+        <div class="qt-ctrl"><label>Users</label><input type="range" id="exp5-users" min="20" max="200" value="80"><span class="val" id="exp5-users-v">80</span></div>
+        <div class="qt-ctrl"><label>Cap k</label><input type="range" id="exp5-k" min="1" max="15" value="5"><span class="val" id="exp5-k-v">5</span></div>
+        <div class="qt-ctrl"><label>ε</label><input type="range" id="exp5-eps" min="0.05" max="5" step="0.05" value="0.5"><span class="val" id="exp5-eps-v">0.50</span></div>
+      </div>
+      <div class="qt-3d-canvas" id="exp5-canvas" style="height:340px;"></div>
+      <div class="qt-inspector-detail" id="exp5-detail">
+        <h4>SELECT A STAGE</h4>
+        <p class="qt-empty">Click any 3D node above to inspect what happens at that stage of the pipeline.</p>
+      </div>
+      <div class="qt-stat-row" style="margin-top:16px;">
+        <div class="qt-stat"><div class="k">Raw events</div><div class="v" id="n-raw">—</div></div>
+        <div class="qt-stat"><div class="k">Accepted</div><div class="v ok" id="n-acc">—</div></div>
+        <div class="qt-stat"><div class="k">Rejected</div><div class="v bad" id="n-rej">—</div></div>
+        <div class="qt-stat"><div class="k">Capped</div><div class="v warn" id="n-cap">—</div></div>
+        <div class="qt-stat"><div class="k">Sensitivity Δf</div><div class="v" id="n-sens">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section style="text-align:center;padding:clamp(80px,12vh,140px) 20px 40px;">
+    <div class="qt-reveal">
+      <div class="qt-kicker">Limitations</div>
+      <h2 class="qt-h2" style="margin:0 auto;">What this is — and what it isn't.</h2>
+      <div style="max-width:760px;margin:24px auto 0;text-align:left;">
+        <p class="qt-body" style="color:var(--c-muted);margin-bottom:14px;">QuietTrace is a <strong style="color:var(--c-title)">privacy-engineering concept and educational demonstration</strong>, not a production system. The mathematics is real. Several aspects are honestly simulated:</p>
+        <ul style="list-style:none;color:var(--c-muted);font-size:14px;line-height:2;">
+          <li>• Noise uses a non-cryptographic PRNG (Mulberry32). Production DP requires a CSPRNG.</li>
+          <li>• Data is fully synthetic. No real user data is ever processed.</li>
+          <li>• <strong>Local DP vs Central DP:</strong> this model is local data minimisation + central noise addition on bounded aggregates. The server never receives raw individual events. If it did, DP could not protect them.</li>
+          <li>• Sensitivity Δf = k is derived from the per-user contribution cap and count-query adjacency, not assumed.</li>
+          <li>• Composition uses simple sequential accounting. Advanced systems use Rényi DP or zCDP for tighter bounds.</li>
+          <li>• Not audited, reviewed, or certified. Do not deploy it to handle real user data.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</section>
+</main>
+
+<footer class="qt-footer">
+  <div class="qt-footer-left">QUIETTRACE · Educational Laboratory · Synthetic Data</div>
+  <div class="qt-footer-right">v2.0 · PAGE 03 / 03</div>
+</footer>
+
+<script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<script>
+/* ============================================================
+   QuietTrace — shared core (qt-core.js)
+   - Ghost Fibers (real WebGL2 3D background) — ported verbatim
+   - Dither Veil (real WebGL2 overlay) — ported verbatim
+   - Custom cursor, nav, Lenis smooth scroll, page transitions
+   - Lightweight helpers for per-page 3D scenes
+   Loaded on every page so the identity stays cohesive.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  /* ============================================================
+     GHOST FIBERS — WebGL2 3D instanced ribbons, DoF, bloom
+     GLSL shaders lifted verbatim from react-bits GhostFibers.
+     ============================================================ */
+  const GF = (function () {
+    const MAX_RENDER_DIM = 2400, BLOOM_LEVELS = 5, INTRO_SECONDS = 2.6;
+    const CAMERA = 7.5, FOV = 0.56, RIBBON_LENGTH = 24;
+    const RIBBON_TINT = [0, 0.75, 0.35];
+    const PLACEMENTS = [[0,0,0,0],[1.9,-4.6,-0.08,2.4],[-1.05,2.0,0.12,4.1]];
+    const RIBBON_GAIN = [1, 0.5, 0.55];
+    const DEG = Math.PI / 180, FOCAL = 1 / (2 * Math.tan(FOV / 2));
+    const HEADER = '#version 300 es\nprecision highp float;\n';
+
+    const SHAPE = `uniform float uTime,uTwist,uRoll,uWaves,uWidth,uRibbon,uScale,uVolume;
+uniform mat3 uOrient; uniform vec4 uPlace;
+float hash11(float n){return fract(sin(n*91.3458)*47453.5453);}
+vec3 centerLocal(float s){float t=uTime,ph=uPlace.w;float x=s*${RIBBON_LENGTH.toFixed(1)};
+float y=uWaves*(0.52*sin(x*0.43+t*0.31+ph)+0.26*sin(x*0.79-t*0.23+1.3+ph*0.7))+uPlace.x+x*uPlace.z;
+float z=uWaves*0.65*sin(x*0.33+t*0.19+0.7+ph*1.3)+uPlace.y;return vec3(x,y,z);}
+float twistAt(float s,float layer){float x=s*${RIBBON_LENGTH.toFixed(1)};
+return uTwist*0.483*x+uRoll+uPlace.w*0.6+layer*uVolume*0.42+0.5*sin(x*0.26+uTime*0.27+uPlace.w);}
+vec3 ribbonPoint(float s,float v,float n,float layer,out vec3 normal){
+vec3 c0=centerLocal(s),c1=centerLocal(s+0.004);vec3 tangent=normalize(c1-c0);
+vec3 up=vec3(0.,1.,0.);vec3 n0=normalize(up-tangent*dot(up,tangent));vec3 b0=cross(tangent,n0);
+float th=twistAt(s,layer);vec3 across=cos(th)*n0+sin(th)*b0;vec3 sheet=-sin(th)*n0+cos(th)*b0;
+float halfWidth=uWidth*(0.78+0.22*cos(s*3.14159));
+vec3 local=c0+across*v*halfWidth+sheet*(n+layer*uVolume*0.16)*halfWidth;
+normal=uOrient*sheet;return uOrient*(local*uScale);}`;
+
+    const DOT_VERTEX = HEADER + SHAPE + `uniform mat4 uViewProj;uniform vec3 uEye;uniform vec2 uViewport;
+uniform float uDpr,uFibers,uDots,uFlow,uSize,uFocus,uDof,uMaxCoc,uFocal,uIntro,uPart,uDotLength,uSparkle,uDepthSpread,uGain,uTips,uTint,uGradient,uFold;
+uniform vec4 uPulse,uHover;
+out vec2 vLocal;out float vRadius,vSegment,vTint;out vec3 vLight;
+vec3 project(vec3 world,out float depth){vec4 clip=uViewProj*vec4(world,1.);depth=clip.w;vec2 ndc=clip.xy/clip.w;return vec3((ndc*0.5+0.5)*uViewport,clip.w);}
+vec2 part(vec2 px){if(uPart<=0.||uHover.w<=0.)return px;vec2 away=px-uHover.xy;float dist=length(away),radius=uHover.z;
+float push=uPart*uHover.w*radius*0.55*exp(-dist*dist/(radius*radius));
+return px+away/max(dist,1e-3)*push*smoothstep(0.,radius*0.25,dist);}
+void main(){int perFiber=int(uDots);int fiber=gl_InstanceID/perFiber;int bead=gl_InstanceID-fiber*perFiber;
+float fi=float(fiber),fk=float(bead);float seed=hash11(fi*1.731+uRibbon*17.);
+float s=fract((fk+uFlow+seed*uDots)/uDots)-0.5,sNext=s+1./uDots;
+float layer=mod(fi,3.)-1.,slot=floor(fi/3.),perLayer=max(floor(uFibers/3.),1.);
+float v=((slot+0.5)/perLayer)*2.-1.+(hash11(fi*3.113+4.)-0.5)*(1.6/perLayer)+layer*0.12/perLayer;
+float depthOffset=(hash11(fi*7.919+2.)-0.5)*uDepthSpread*(0.35+6.*s*s);
+vec3 normal;vec3 world=ribbonPoint(s,v,depthOffset,layer,normal);vec3 nextNormal;
+vec3 nextWorld=ribbonPoint(sNext,v,depthOffset,layer,nextNormal);
+float depth;vec3 p0=project(world,depth);float nextDepth;vec3 p1=project(nextWorld,nextDepth);
+vec2 px=part(p0.xy),pxNext=part(p1.xy);
+float baseRadius=max(0.5*uSize*uDpr*uFocal/max(depth,0.1),0.45);
+float coc=min(uDof*abs(1.-uFocus/max(depth,0.1))*uViewport.y*0.035,uMaxCoc*uDpr);
+float radius=baseRadius+coc,spill=max(10.*uDpr,baseRadius);
+float energy=pow(baseRadius/min(radius,spill),1.25)*pow(min(1.,spill/radius),2.);
+vec3 toEye=normalize(uEye-world);float facing=abs(dot(normalize(normal),toEye));
+float focalPx=uViewport.y*${FOCAL.toFixed(5)}/max(depth,0.1);
+float widthPx=2.*uWidth*uScale*focalPx;
+float stack=(widthPx*facing+2.*baseRadius)/(widthPx+2.*baseRadius);
+float spacingFace=length(nextWorld-world)*focalPx;
+float trail=(length(p1.xy-p0.xy)+2.*baseRadius)/(spacingFace+2.*baseRadius);
+float crowd=sqrt(clamp(stack*trail,0.002,1.));
+float fold=pow(1.-facing,6.)*uFold;
+float endFade=smoothstep(0.5,0.4,abs(s))*smoothstep(1.6,4.2,depth);
+float tipEnd=mix(0.6,0.06+0.26*hash11(fi*9.137+uPlace.w*3.),uTips);
+float tip=exp(-pow((s-tipEnd)/0.0065,2.))*uTips;endFade*=smoothstep(tipEnd+0.003,tipEnd-0.001,s);
+float appear=smoothstep(0.,0.12,uIntro*1.3-(s+0.5)-seed*0.12);
+float twinklePhase=hash11(fi*13.7+fk*0.917+uRibbon*3.);
+float twinkle=pow(max(sin(uTime*(1.2+2.6*twinklePhase)*3.+twinklePhase*61.),0.),36.)*uSparkle*(1.-0.85*uDotLength);
+float pulseGap=abs(s-uPulse.x)-uPulse.y*0.42;
+float pulse=uPulse.z*exp(-pulseGap*pulseGap/0.0018)*(abs(uPulse.w-uRibbon)<0.5?1.:0.35);
+float strength=mix(0.45,1.,hash11(fi*5.37+1.))*mix(1.,0.72,abs(layer)*uVolume);
+float intensity=energy*crowd*strength*endFade*appear*0.8*uGain*(1.+fold*7.+twinkle*5.+pulse*4.+tip*7.);
+float highlight=clamp(fold*0.55+twinkle+pulse+tip,0.,1.);
+vec2 segment=(pxNext-px)*uDotLength;float segmentLength=length(segment);
+intensity*=mix(1.,(2.*radius)/(segmentLength+2.*radius)*1.6,uDotLength);
+vec2 axis=segmentLength>1e-3?segment/segmentLength:vec2(1.,0.);vec2 perp=vec2(-axis.y,axis.x);
+vec2 corner=vec2(gl_VertexID==1||gl_VertexID==3?1.:0.,gl_VertexID>=2?1.:0.);
+float along=mix(-radius,segmentLength+radius,corner.x),across=mix(-radius,radius,corner.y);
+vec2 position=px+axis*along+perp*across;
+vLocal=vec2(along,across);vRadius=radius;vSegment=segmentLength;
+vLight=vec3(intensity,highlight,coc/max(radius,1e-3));
+float depthTint=clamp(uTint+smoothstep(uFocus,uFocus+5.,depth)*0.5,0.,1.);
+vTint=uGradient<0.5?depthTint:uGradient<1.5?smoothstep(-0.42,0.42,s):clamp(v*0.5+0.5,0.,1.);
+if(intensity<0.0005)position=vec2(-1e4);
+gl_Position=vec4(position/uViewport*2.-1.,0.,1.);}`;
+
+    const DUST_VERTEX = HEADER + `uniform mat4 uViewProj;uniform vec2 uViewport;
+uniform float uDpr,uTime,uSize,uFocus,uDof,uMaxCoc,uFocal,uIntro,uSparkle,uScale,uGradient,uGain;
+out vec2 vLocal;out float vRadius,vSegment,vTint;out vec3 vLight;
+float hash11(float n){return fract(sin(n*91.3458)*47453.5453);}
+void main(){float id=float(gl_InstanceID);
+vec3 seed=vec3(hash11(id*1.37+0.3),hash11(id*2.91+1.7),hash11(id*4.17+2.9));
+vec3 box=vec3(9.,5.4,6.);vec3 p=(seed-0.5)*box;p.z-=0.6;
+p+=0.18*vec3(sin(uTime*0.21+seed.x*40.),sin(uTime*0.17+seed.y*40.),sin(uTime*0.13+seed.z*40.));
+p*=mix(1.,uScale,0.5);vec4 clip=uViewProj*vec4(p,1.);float depth=clip.w;
+vec2 px=(clip.xy/clip.w*0.5+0.5)*uViewport;
+float size=uSize*mix(0.5,1.4,hash11(id*7.7));
+float baseRadius=max(0.5*size*uDpr*uFocal/max(depth,0.1),0.45);
+float coc=min(uDof*abs(1.-uFocus/max(depth,0.1))*uViewport.y*0.035,uMaxCoc*uDpr*1.6);
+float radius=baseRadius+coc,spill=max(10.*uDpr,baseRadius);
+float energy=pow(baseRadius/min(radius,spill),0.9)*pow(min(1.,spill/radius),2.);
+float twinkle=pow(max(sin(uTime*(0.8+1.6*seed.y)*2.+seed.z*50.),0.),8.);
+float intensity=energy*(0.35+0.65*twinkle)*mix(0.4,1.,seed.x)*smoothstep(0.3,1.,uIntro)*(depth>0.2?1.:0.);
+vec2 corner=vec2(gl_VertexID==1||gl_VertexID==3?1.:0.,gl_VertexID>=2?1.:0.)*2.-1.;
+vec2 position=px+corner*radius;vLocal=corner*radius;vRadius=radius;vSegment=0.;
+vLight=vec3(intensity*0.8*uGain,0.3+0.6*twinkle*uSparkle,coc/max(radius,1e-3));
+vTint=uGradient<0.5?0.45+0.55*seed.y:seed.y;
+gl_Position=vec4(position/uViewport*2.-1.,0.,1.);}`;
+
+    const DOT_FRAGMENT = HEADER + `uniform vec3 uGlowColor,uLineColor,uSecondaryColor;
+in vec2 vLocal;in float vRadius,vSegment,vTint;in vec3 vLight;out vec4 outColor;
+void main(){float along=clamp(vLocal.x,0.,vSegment);float d=length(vec2(vLocal.x-along,vLocal.y));
+float rho=d/max(vRadius,1e-3);if(rho>1.)discard;
+float soft=clamp(2.6/max(vRadius,1e-3),0.14,1.);float disk=1.-smoothstep(1.-soft,1.,rho);
+float bokeh=disk*(0.94+0.08*smoothstep(0.55,0.95,rho));float core=exp(-rho*rho*3.2);
+float shape=mix(core,bokeh,smoothstep(0.25,0.7,vLight.z));
+vec3 color=mix(mix(uGlowColor,uSecondaryColor,vTint),uLineColor,vLight.y);
+outColor=vec4(color*shape*vLight.x,shape*vLight.x);}`;
+
+    const FULLSCREEN = HEADER + `out vec2 vUv;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vUv=p*0.5+0.5;gl_Position=vec4(p,0.,1.);}`;
+    const BRIGHT_FRAGMENT = HEADER + `uniform sampler2D uSource;uniform vec2 uTexel;in vec2 vUv;out vec4 outColor;
+vec3 pick(vec2 uv){vec3 c=texture(uSource,uv).rgb;float peak=max(max(c.r,c.g),c.b);return c*smoothstep(0.35,1.2,peak);}
+void main(){vec2 o=uTexel;vec3 c=pick(vUv+vec2(-o.x,-o.y))+pick(vUv+vec2(o.x,-o.y))+pick(vUv+vec2(-o.x,o.y))+pick(vUv+vec2(o.x,o.y));outColor=vec4(c*0.25,1.);}`;
+    const DOWN_FRAGMENT = HEADER + `uniform sampler2D uSource;uniform vec2 uTexel;in vec2 vUv;out vec4 outColor;
+void main(){vec2 o=uTexel;vec3 c=texture(uSource,vUv).rgb*4.;c+=texture(uSource,vUv+vec2(-o.x,-o.y)).rgb;c+=texture(uSource,vUv+vec2(o.x,-o.y)).rgb;c+=texture(uSource,vUv+vec2(-o.x,o.y)).rgb;c+=texture(uSource,vUv+vec2(o.x,o.y)).rgb;outColor=vec4(c/8.,1.);}`;
+    const UP_FRAGMENT = HEADER + `uniform sampler2D uSource;uniform vec2 uTexel;in vec2 vUv;out vec4 outColor;
+void main(){vec2 o=uTexel;vec3 c=texture(uSource,vUv+vec2(-o.x*2.,0.)).rgb;c+=texture(uSource,vUv+vec2(-o.x,o.y)).rgb*2.;c+=texture(uSource,vUv+vec2(0.,o.y*2.)).rgb;c+=texture(uSource,vUv+vec2(o.x,o.y)).rgb*2.;c+=texture(uSource,vUv+vec2(o.x*2.,0.)).rgb;c+=texture(uSource,vUv+vec2(o.x,-o.y)).rgb*2.;c+=texture(uSource,vUv+vec2(0.,-o.y*2.)).rgb;c+=texture(uSource,vUv+vec2(-o.x,-o.y)).rgb*2.;outColor=vec4(c/12.,1.);}`;
+    const COMPOSITE_FRAGMENT = HEADER + `uniform sampler2D uScene,uBloom;uniform float uGlow,uBrightness,uLightMode,uGrain,uVignette,uFrame,uDpr;
+uniform vec2 uView;in vec2 vUv;out vec4 outColor;
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float smoother(float x){x=clamp(x,0.,1.);return x*x*x*(x*(x*6.-15.)+10.);}
+void main(){vec4 scene=texture(uScene,vUv);vec3 bloom=texture(uBloom,vUv).rgb;
+vec3 light=(scene.rgb+bloom*uGlow)*uBrightness;
+float reach=max(uVignette*0.3,1e-4);
+float mask=uVignette>0.?smoother(vUv.x/reach)*smoother((1.-vUv.x)/reach)*smoother(vUv.y/reach)*smoother((1.-vUv.y)/reach):1.;
+vec2 cell=floor(vUv*uView/max(uDpr,1.));float grain=hash(cell+uFrame*17.31)+hash(cell*1.31+uFrame*3.7+9.1)-1.;
+if(uLightMode>0.5){float amount=scene.a*uBrightness;float ink=(1.-exp(-amount*1.5))*mask;ink=clamp(ink*(1.+grain*uGrain*2.),0.,1.);vec3 hue=clamp(scene.rgb/max(scene.a,1e-4),0.,1.);vec3 tone=hue*mix(1.,0.72,clamp(amount*0.35,0.,1.));outColor=vec4(tone*ink,ink);return;}
+vec3 color=(1.-exp(-light*1.25))*mask;float peak=max(color.r,max(color.g,color.b));
+color=max(color+grain*uGrain*(0.25+0.75*sqrt(peak)),0.);
+outColor=vec4(color,max(color.r,max(color.g,color.b)));}`;
+
+    function clampN(v,min,max){return Math.min(max,Math.max(min,v));}
+    function compile(gl,type,src){const s=gl.createShader(type);if(!s)return null;gl.shaderSource(s,src);gl.compileShader(s);if(gl.getShaderParameter(s,gl.COMPILE_STATUS))return s;console.error('gf shader',gl.getShaderInfoLog(s));gl.deleteShader(s);return null;}
+    function link(gl,vs,fs,names){const v=compile(gl,gl.VERTEX_SHADER,vs),f=compile(gl,gl.FRAGMENT_SHADER,fs),prog=gl.createProgram();if(!v||!f||!prog)return null;gl.attachShader(prog,v);gl.attachShader(prog,f);gl.linkProgram(prog);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error('gf link',gl.getProgramInfoLog(prog));gl.deleteProgram(prog);return null;}const u={};for(const n of names)u[n]=gl.getUniformLocation(prog,n);return{program:prog,uniforms:u};}
+    function frustum(fov,aspect,near,far){const f=1/Math.tan(fov/2),nf=1/(near-far);return[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0];}
+    function mul4(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+    function orient(yaw,pitch,roll){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);const ry=[cy,0,-sy,0,1,0,sy,0,cy],rx=[1,0,0,0,cp,sp,0,-sp,cp],rz=[cr,sr,0,-sr,cr,0,0,0,1];const m=(a,b)=>{const o=new Array(9);for(let c=0;c<3;c++)for(let r=0;r<3;r++)o[c*3+r]=a[r]*b[c*3]+a[3+r]*b[c*3+1]+a[6+r]*b[c*3+2];return o;};return m(rz,m(rx,ry));}
+    function applyMat3(m,v){return[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],m[1]*v[0]+m[4]*v[1]+m[7]*v[2],m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];}
+
+    const DEFAULTS = { glowColor:'#6b9e7a', speed:0.5, layers:3, threads:72, twist:1.2, waves:1, volume:0.7,
+      spread:1.1, density:1, thickness:1.2, flow:0.4, tips:0, foldGlow:1, perspective:0.65, depthOfField:0.85,
+      focusDepth:0, particles:0.6, sparkle:0.6, glow:1.6, brightness:1.8, vignette:0.25, grain:0.05,
+      mouseInteraction:true, hoverEffect:'focus', mouseStrength:1, pulseOnClick:true, intro:true, rotation:18, rollSpeed:0.15, dpr:null };
+
+    function create(container, canvas, opts) {
+      const s = Object.assign({}, DEFAULTS, opts||{});
+      const gl = canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});
+      if (!gl) return null;
+      const floatTargets = !!gl.getExtension('EXT_color_buffer_float');
+      const dots=link(gl,DOT_VERTEX,DOT_FRAGMENT,['uTime','uTwist','uRoll','uWaves','uWidth','uRibbon','uOrient','uScale','uPlace','uVolume','uViewProj','uEye','uViewport','uDpr','uFibers','uDots','uFlow','uSize','uFocus','uDof','uMaxCoc','uFocal','uIntro','uPulse','uHover','uPart','uDotLength','uSparkle','uDepthSpread','uGain','uTips','uTint','uGradient','uFold','uGlowColor','uLineColor','uSecondaryColor']);
+      const dust=link(gl,DUST_VERTEX,DOT_FRAGMENT,['uViewProj','uViewport','uDpr','uTime','uSize','uFocus','uDof','uMaxCoc','uFocal','uIntro','uSparkle','uScale','uGradient','uGain','uGlowColor','uLineColor','uSecondaryColor']);
+      const bright=link(gl,FULLSCREEN,BRIGHT_FRAGMENT,['uSource','uTexel']);
+      const down=link(gl,FULLSCREEN,DOWN_FRAGMENT,['uSource','uTexel']);
+      const up=link(gl,FULLSCREEN,UP_FRAGMENT,['uSource','uTexel']);
+      const composite=link(gl,FULLSCREEN,COMPOSITE_FRAGMENT,['uScene','uBloom','uGlow','uBrightness','uLightMode','uGrain','uVignette','uFrame','uView','uDpr']);
+      if(!dots||!dust||!bright||!down||!up||!composite) return null;
+      const format=floatTargets?gl.RGBA16F:gl.RGBA8;
+      const mkT=()=>({texture:null,framebuffer:gl.createFramebuffer(),width:0,height:0});
+      const alloc=(t,w,h)=>{if(t.texture&&t.width===w&&t.height===h)return;if(t.texture)gl.deleteTexture(t.texture);const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texStorage2D(gl.TEXTURE_2D,1,format,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,t.framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);t.texture=tx;t.width=w;t.height=h;};
+      const scene=mkT(),chain=Array.from({length:BLOOM_LEVELS},mkT),vao=gl.createVertexArray();
+      const probe=document.createElement('canvas');probe.width=1;probe.height=1;const pctx=probe.getContext('2d',{willReadFrequently:true});
+      const reduce=global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const st={time:0,roll:0,flow:0,frame:0,intro:s.intro&&!reduce?0:INTRO_SECONDS,width:1,height:1,fit:1,colorKey:'',glow:[0.55,0.36,0.96],line:[1,0.85,0.98],secondary:[0.44,0.29,0.77],pointer:{x:0,y:0,inside:false},hover:{x:0,y:0,presence:0,placed:false},look:{x:0,y:0,vx:0,vy:0},focus:CAMERA+s.focusDepth*3,pulse:{s:0,age:9,strength:0,ribbon:0},camera:null};
+      let raf=0,last=0,visible=true,alive=true;
+      const toRgb=(val,fb)=>{if(!pctx||!val)return fb;const css=/^[0-9a-f]{3,8}$/i.test(val)?'#'+val:val;pctx.clearRect(0,0,1,1);pctx.fillStyle='#000';pctx.fillStyle=css;pctx.fillRect(0,0,1,1);const d=pctx.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255];};
+      const resolveColors=()=>{const key=s.glowColor+'|'+(s.lineColor||'')+'|'+(s.secondaryColor||'')+'|'+s.lightMode;if(key===st.colorKey)return;st.colorKey=key;st.glow=toRgb(s.glowColor,[0.55,0.36,0.96]);st.secondary=s.secondaryColor?toRgb(s.secondaryColor,st.glow):st.glow.map(c=>c*0.8);st.line=s.lineColor?toRgb(s.lineColor,st.glow):(s.lightMode?st.glow:st.glow.map(c=>c+(1-c)*0.72));};
+      const centerLocal=(ss,t,rb,wv)=>{const p=PLACEMENTS[rb],ph=p[3],x=ss*RIBBON_LENGTH;const y=wv*(0.52*Math.sin(x*0.43+t*0.31+ph)+0.26*Math.sin(x*0.79-t*0.23+1.3+ph*0.7))+p[0]+x*p[2];const z=wv*0.65*Math.sin(x*0.33+t*0.19+0.7+ph*1.3)+p[1];return[x,y,z];};
+      const cameraFor=()=>{const aspect=st.width/Math.max(st.height,1),eye=[0,0,CAMERA],proj=frustum(FOV,aspect,0.1,60),view=[1,0,0,0,0,1,0,0,0,0,1,0,-eye[0],-eye[1],-eye[2],1],o=orient(s.perspective*0.85+st.look.x*0.22,0.12-st.look.y*0.14,s.rotation*Math.PI/180);return{eye,viewProj:mul4(proj,view),orient:o};};
+      const screenOf=(cam,w)=>{const m=cam.viewProj;const x=m[0]*w[0]+m[4]*w[1]+m[8]*w[2]+m[12],y=m[1]*w[0]+m[5]*w[1]+m[9]*w[2]+m[13],w0=m[3]*w[0]+m[7]*w[1]+m[11]*w[2]+m[15];return{x:((x/w0)*0.5+0.5)*st.width,y:(0.5-(y/w0)*0.5)*st.height,depth:w0};};
+      const nearest=(px,py)=>{const cam=st.camera;if(!cam)return null;let best=null;for(let rb=0;rb<s.layers;rb++)for(let i=0;i<=96;i++){const u=i/96-0.5;const loc=centerLocal(u,st.time,rb,s.waves).map(c=>c*s.scale*st.fit);const w=applyMat3(cam.orient,loc);const sc=screenOf(cam,w);const gap=Math.hypot(sc.x-px,sc.y-py);if(!best||gap<best.gap)best={gap,s:u,ribbon:rb,depth:sc.depth};}return best;};
+      const resize=()=>{const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);const baseDpr=Math.min(s.dpr||global.devicePixelRatio||1,2);const longest=Math.max(w,h)*baseDpr;const ratio=longest>MAX_RENDER_DIM?(baseDpr*MAX_RENDER_DIM)/longest:baseDpr;const pw=Math.max(1,Math.round(w*ratio)),ph=Math.max(1,Math.round(h*ratio));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}st.width=w;st.height=h;st.fit=clampN(w/h/1.5,0.6,1);render();};
+      const drawPass=(prog,target,source,texel)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,target.framebuffer);gl.viewport(0,0,target.width,target.height);gl.useProgram(prog.program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,source.texture);gl.uniform1i(prog.uniforms.uSource,0);gl.uniform2f(prog.uniforms.uTexel,texel[0],texel[1]);gl.drawArrays(gl.TRIANGLES,0,3);};
+      function render(){resolveColors();const cam=cameraFor();st.camera=cam;const ratio=canvas.height/Math.max(st.height,1);const intro=s.paused||reduce?1:clampN(st.intro/INTRO_SECONDS,0,1);const introEase=1-(1-intro)*(1-intro)*(1-intro);
+        alloc(scene,canvas.width,canvas.height);gl.bindVertexArray(vao);gl.bindFramebuffer(gl.FRAMEBUFFER,scene.framebuffer);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+        const dotsPerFiber=Math.round(260*s.density);const blurCap=22*clampN(Math.sqrt(56000/(s.threads*dotsPerFiber*s.layers)),0.45,1);const area=Math.pow(Math.max(0.8*s.thickness,0.45),2)/0.64;const load=Math.pow((s.threads/72)*s.density*area,-0.75);
+        gl.useProgram(dots.program);const u=dots.uniforms;
+        gl.uniform1f(u.uTime,st.time);gl.uniform1f(u.uTwist,s.twist);gl.uniform1f(u.uRoll,st.roll);gl.uniform1f(u.uWaves,s.waves);gl.uniform1f(u.uWidth,0.62*s.spread);gl.uniformMatrix3fv(u.uOrient,false,cam.orient);gl.uniform1f(u.uScale,s.scale*st.fit);gl.uniformMatrix4fv(u.uViewProj,false,cam.viewProj);gl.uniform3f(u.uEye,cam.eye[0],cam.eye[1],cam.eye[2]);gl.uniform2f(u.uViewport,canvas.width,canvas.height);gl.uniform1f(u.uDpr,ratio);gl.uniform1f(u.uFibers,s.threads);gl.uniform1f(u.uDots,dotsPerFiber);gl.uniform1f(u.uFlow,st.flow);gl.uniform1f(u.uSize,1.6*s.thickness);gl.uniform1f(u.uFocus,st.focus);gl.uniform1f(u.uDof,s.depthOfField);gl.uniform1f(u.uMaxCoc,blurCap);gl.uniform1f(u.uFocal,CAMERA);gl.uniform1f(u.uIntro,introEase);gl.uniform4f(u.uPulse,st.pulse.s,st.pulse.age,st.pulse.strength,st.pulse.ribbon);gl.uniform4f(u.uHover,st.hover.x*ratio,(st.height-st.hover.y)*ratio,140*ratio,st.hover.presence*s.mouseStrength);gl.uniform1f(u.uPart,s.hoverEffect==='part'?1:0);gl.uniform1f(u.uDotLength,0);gl.uniform1f(u.uSparkle,s.sparkle);gl.uniform1f(u.uDepthSpread,0.12);gl.uniform1f(u.uVolume,s.volume);gl.uniform3f(u.uGlowColor,st.glow[0],st.glow[1],st.glow[2]);gl.uniform3f(u.uLineColor,st.line[0],st.line[1],st.line[2]);gl.uniform3f(u.uSecondaryColor,st.secondary[0],st.secondary[1],st.secondary[2]);gl.uniform1f(u.uTips,s.tips);gl.uniform1f(u.uGradient,0);gl.uniform1f(u.uFold,s.foldGlow);
+        for(let rb=0;rb<s.layers;rb++){const p=PLACEMENTS[rb];gl.uniform1f(u.uRibbon,rb);gl.uniform4f(u.uPlace,p[0],p[1],p[2],p[3]);gl.uniform1f(u.uGain,RIBBON_GAIN[rb]*load);gl.uniform1f(u.uTint,RIBBON_TINT[rb]);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,s.threads*dotsPerFiber);}
+        const dustCount=Math.round(420*s.particles);
+        if(dustCount>0){gl.useProgram(dust.program);const d=dust.uniforms;gl.uniformMatrix4fv(d.uViewProj,false,cam.viewProj);gl.uniform2f(d.uViewport,canvas.width,canvas.height);gl.uniform1f(d.uDpr,ratio);gl.uniform1f(d.uTime,st.time);gl.uniform1f(d.uSize,2.2*s.thickness);gl.uniform1f(d.uFocus,st.focus);gl.uniform1f(d.uDof,s.depthOfField);gl.uniform1f(d.uMaxCoc,22);gl.uniform1f(d.uFocal,CAMERA);gl.uniform1f(d.uIntro,introEase);gl.uniform1f(d.uSparkle,s.sparkle);gl.uniform1f(d.uScale,s.scale*st.fit);gl.uniform1f(d.uGradient,0);gl.uniform1f(d.uGain,1/s.thickness);gl.uniform3f(d.uGlowColor,st.glow[0],st.glow[1],st.glow[2]);gl.uniform3f(d.uLineColor,st.line[0],st.line[1],st.line[2]);gl.uniform3f(d.uSecondaryColor,st.secondary[0],st.secondary[1],st.secondary[2]);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,dustCount);}
+        gl.disable(gl.BLEND);
+        const blooming=s.glow>0.001;gl.bindVertexArray(vao);
+        if(blooming){chain.forEach((t,i)=>alloc(t,Math.max(1,Math.round(canvas.width/Math.pow(2,i+1))),Math.max(1,Math.round(canvas.height/Math.pow(2,i+1)))));drawPass(bright,chain[0],scene,[0.5/scene.width,0.5/scene.height]);for(let i=1;i<BLOOM_LEVELS;i++)drawPass(down,chain[i],chain[i-1],[1/chain[i-1].width,1/chain[i-1].height]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=BLOOM_LEVELS-1;i>0;i--)drawPass(up,chain[i-1],chain[i],[0.5/chain[i].width,0.5/chain[i].height]);gl.disable(gl.BLEND);}
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(composite.program);const c=composite.uniforms;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,scene.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,blooming?chain[0].texture:scene.texture);gl.uniform1i(c.uScene,0);gl.uniform1i(c.uBloom,1);gl.uniform1f(c.uGlow,blooming?s.glow:0);gl.uniform1f(c.uBrightness,s.brightness);gl.uniform1f(c.uLightMode,0);gl.uniform1f(c.uGrain,s.grain);gl.uniform1f(c.uVignette,s.vignette);gl.uniform1f(c.uFrame,st.frame%977);gl.uniform2f(c.uView,canvas.width,canvas.height);gl.uniform1f(c.uDpr,ratio);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindVertexArray(null);
+      }
+      const frame=(now)=>{raf=0;if(!alive||!visible||document.hidden)return;const elapsed=last?(now-last)/1000:1/60;const dt=Math.min(0.05,elapsed);last=now;const moving=!s.paused&&!reduce;if(moving){st.frame++;st.time+=dt*s.speed;st.roll+=dt*s.speed*s.rollSpeed;st.flow+=dt*s.flow*12;st.intro+=Math.min(elapsed,1);}else if(st.intro<INTRO_SECONDS)st.intro=INTRO_SECONDS;st.pulse.age+=dt;st.pulse.strength=Math.pow(Math.max(0,1-st.pulse.age/1.8),2);
+        const{pointer,hover,look}=st;const active=s.mouseInteraction&&pointer.inside&&!reduce;if(active&&!hover.placed){hover.x=pointer.x;hover.y=pointer.y;hover.placed=true;}hover.x+=(pointer.x-hover.x)*(1-Math.exp(-dt/0.08));hover.y+=(pointer.y-hover.y)*(1-Math.exp(-dt/0.08));const goal=active?1:0;hover.presence+=(goal-hover.presence)*(1-Math.exp(-dt/(goal>hover.presence?0.3:0.6)));if(!active&&hover.presence<0.001)hover.placed=false;const lookX=active?(pointer.x/st.width-0.5)*0.5:0,lookY=active?(0.5-pointer.y/st.height)*0.5:0;look.vx+=(30*(lookX-look.x)-11*look.vx)*dt;look.vy+=(30*(lookY-look.y)-11*look.vy)*dt;look.x+=look.vx*dt;look.y+=look.vy*dt;
+        const resting=CAMERA+s.focusDepth*3;let focusGoal=resting;if(active&&s.hoverEffect==='focus'){const near=nearest(hover.x,hover.y);if(near)focusGoal=resting+(near.depth-resting)*hover.presence*Math.min(1,s.mouseStrength);}st.focus+=(focusGoal-st.focus)*(1-Math.exp(-dt/0.35));
+        render();
+        const settling=Math.abs(goal-hover.presence)>0.002||Math.abs(lookX-look.x)>0.0002||Math.abs(lookY-look.y)>0.0002||Math.abs(focusGoal-st.focus)>0.001||st.pulse.strength>0.001;
+        if(moving||settling)raf=requestAnimationFrame(frame);else last=0;
+      };
+      const wake=()=>{if(!raf&&alive&&visible&&!document.hidden)raf=requestAnimationFrame(frame);};
+      const onMove=(e)=>{const r=container.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;st.pointer.x=x;st.pointer.y=y;st.pointer.inside=x>=0&&y>=0&&x<=r.width&&y<=r.height;wake();};
+      const onDown=(e)=>{if(!s.mouseInteraction||!s.pulseOnClick||e.button!==0||reduce)return;if(e.target&&e.target.closest&&e.target.closest('a,button,input,textarea,select,label,[role="button"]'))return;const r=container.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;if(x<0||y<0||x>r.width||y>r.height)return;const near=nearest(x,y);if(near)st.pulse={s:near.s,age:0,strength:1,ribbon:near.ribbon};wake();};
+      const onLeave=()=>{st.pointer.inside=false;wake();};
+      const onVis=()=>{last=0;wake();};
+      const ro=new ResizeObserver(resize);ro.observe(container);
+      const io=new IntersectionObserver(es=>{visible=es.some(en=>en.isIntersecting);if(visible){last=0;wake();}});io.observe(container);
+      global.addEventListener('pointermove',onMove,{passive:true});global.addEventListener('pointerdown',onDown);document.documentElement.addEventListener('pointerleave',onLeave);document.addEventListener('visibilitychange',onVis);
+      resize();wake();
+      return{destroy(){alive=false;cancelAnimationFrame(raf);ro.disconnect();io.disconnect();global.removeEventListener('pointermove',onMove);global.removeEventListener('pointerdown',onDown);document.documentElement.removeEventListener('pointerleave',onLeave);document.removeEventListener('visibilitychange',onVis);gl.deleteVertexArray(vao);[scene,...chain].forEach(t=>{if(t.texture)gl.deleteTexture(t.texture);gl.deleteFramebuffer(t.framebuffer);});[dots,dust,bright,down,up,composite].forEach(e=>gl.deleteProgram(e.program));}}};
+    return { create };
+  })();
+
+  /* ============================================================
+     DITHER VEIL — WebGL2 transparent overlay
+     Mask shader verbatim; view shader adapted for transparent reveal.
+     ============================================================ */
+  const DV = (function(){
+    const MASK_SCALE=0.5,MAX_BURSTS=4,BURST_SECONDS=1.2,HOLD=1.6,INTRO_MS=1100;
+    const hexToRgb=(hex)=>{let h=String(hex||'').replace('#','');if(h.length===3)h=h.replace(/./g,c=>c+c);const n=parseInt(h.slice(0,6),16);return Number.isNaN(n)?[0,0,0]:[((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];};
+    const wanderAt=(t,w,h)=>[w*(0.5+0.33*Math.sin(t*0.53)+0.08*Math.sin(t*1.31+0.6)),h*(0.5+0.28*Math.sin(t*0.71+1.1)+0.07*Math.cos(t*1.57))];
+    const VERTEX=`#version 300 es\nin vec2 position;in vec2 uv;out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}`;
+    const MASK_FRAGMENT=`#version 300 es\nprecision highp float;uniform sampler2D tPrev;uniform vec2 uSize,uFrom,uTo;uniform float uRadius,uSoftness,uStrength,uFade,uHold;in vec2 vUv;out vec4 fragColor;
+float strokeDistance(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;float h=clamp(dot(p-a,ab)/max(dot(ab,ab),0.0001),0.,1.);return length(p-a-ab*h);}
+void main(){vec2 p=vec2(vUv.x,1.-vUv.y)*uSize;float trail=max(texture(tPrev,vUv).r-uFade,0.);float band=max(uRadius*uSoftness,1.)*uHold;float d=strokeDistance(p,uFrom,uTo);trail=max(trail,clamp((uRadius-d)/band,0.,1.)*uStrength);fragColor=vec4(trail,0.,0.,1.);}`;
+    const VIEW_FRAGMENT=`#version 300 es\nprecision highp float;precision highp int;uniform sampler2D tMask;uniform vec2 uResolution,uSize;uniform float uCell,uRim,uReverse,uIntro,uHold,uBurstWidth;uniform vec3 uInk,uRimColor;uniform vec4 uBursts[4];in vec2 vUv;out vec4 fragColor;
+float bayer(vec2 cell){ivec2 p=ivec2(mod(cell,8.));int v=p.x^p.y;int m=((v&1)<<5)|((p.y&1)<<4)|((v&2)<<2)|((p.y&2)<<1)|((v&4)>>1)|((p.y&4)>>2);return(float(m)+0.5)/64.;}
+float shockwave(vec2 p){float val=0.;for(int i=0;i<4;i++){vec4 b=uBursts[i];if(b.w<=0.)continue;float off=distance(p,b.xy)-b.z;float edge=off>0.?off/(uBurstWidth*0.35):-off/uBurstWidth;val=max(val,clamp(1.-edge,0.,1.)*b.w);}return val;}
+void main(){vec2 px=vec2(gl_FragCoord.x,uResolution.y-gl_FragCoord.y);vec2 cell=floor(px/uCell);vec2 center=(cell+0.5)*uCell;vec2 cellUv=vec2(center.x/uResolution.x,1.-center.y/uResolution.y);
+vec2 aspect=vec2(uResolution.x/uResolution.y,1.);float spread=length((cellUv-0.5)*aspect)/length(aspect*0.5);float lum=0.42+0.10*(0.5-spread);
+float t=bayer(cell);float inkDot=step(t,lum);
+vec2 point=vec2(cellUv.x,1.-cellUv.y)*uSize;float mask=max(clamp(texture(tMask,cellUv).r*uHold,0.,1.),shockwave(point));float shown=mix(mask,1.-mask,uReverse);
+float appear=step(spread*0.72+bayer(cell+vec2(3.,5.))*0.28,uIntro*1.001);
+float order=bayer(cell.yx);float rimMix=step(order,shown)*step(0.001,uRim);
+float veil=inkDot*(1.-shown)*appear;vec3 col=mix(uInk,uRimColor,rimMix);fragColor=vec4(col,veil);}`;
+    function compile(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(gl.getShaderParameter(s,gl.COMPILE_STATUS))return s;console.error('dv shader',gl.getShaderInfoLog(s));gl.deleteShader(s);return null;}
+    function link(gl,vs,fs,names){const v=compile(gl,gl.VERTEX_SHADER,vs),f=compile(gl,gl.FRAGMENT_SHADER,fs),prog=gl.createProgram();if(!v||!f||!prog)return null;gl.attachShader(prog,v);gl.attachShader(prog,f);gl.linkProgram(prog);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error('dv link',gl.getProgramInfoLog(prog));gl.deleteProgram(prog);return null;}const u={};for(const n of names)u[n]=gl.getUniformLocation(prog,n);return{program:prog,u};}
+    function create(canvas,opts){
+      const s=Object.assign({inkColor:'#0a0d0a',rimColor:'#9a87a8',rim:0,pixelSize:2.4,revealRadius:220,softness:0.6,linger:1.2,wander:true,clickBurst:true},opts||{});
+      const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});
+      if(!gl)return null;const floatMask=!!gl.getExtension('EXT_color_buffer_float');
+      const vao=gl.createVertexArray();gl.bindVertexArray(vao);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,0,3,-1,2,0,-1,3,0,2]),gl.STATIC_DRAW);
+      const maskProg=link(gl,VERTEX,MASK_FRAGMENT,['tPrev','uSize','uFrom','uTo','uRadius','uSoftness','uStrength','uFade','uHold','position','uv']);
+      const viewProg=link(gl,VERTEX,VIEW_FRAGMENT,['tMask','uResolution','uSize','uCell','uInk','uRimColor','uRim','uReverse','uIntro','uHold','uBursts','uBurstWidth','position','uv']);
+      for(const p of [maskProg,viewProg]){gl.useProgram(p.program);const pos=gl.getAttribLocation(p.program,'position'),uv=gl.getAttribLocation(p.program,'uv');if(pos>=0){gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,16,0);}if(uv>=0){gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,16,8);}}
+      const mkT=(w,h)=>{const fb=gl.createFramebuffer(),tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);const internal=floatMask?gl.RGBA16F:gl.RGBA,type=floatMask?gl.HALF_FLOAT:gl.UNSIGNED_BYTE;gl.texImage2D(gl.TEXTURE_2D,0,internal,w,h,0,gl.RGBA,type,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);return{framebuffer:fb,texture:tx,width:w,height:h};};
+      let masks=[mkT(2,2),mkT(2,2)];
+      const reduce=global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const st={width:1,height:1,dpr:Math.min(global.devicePixelRatio||1,2),visible:true,introStart:0,last:performance.now(),raf:0,trailUntil:0,presence:0,drift:0,pointer:{x:0,y:0,inside:false,fresh:true,placed:false},brush:{x:0,y:0,px:0,py:0},bursts:[]};
+      function applyLayout(){const w=Math.max(1,global.innerWidth),h=Math.max(1,global.innerHeight);st.width=w;st.height=h;canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.width=Math.max(1,Math.round(w*st.dpr));canvas.height=Math.max(1,Math.round(h*st.dpr));const mw=Math.max(2,Math.round(canvas.width*MASK_SCALE)),mh=Math.max(2,Math.round(canvas.height*MASK_SCALE));if(mw!==masks[0].width||mh!==masks[0].height){const prev=masks;masks=[mkT(mw,mh),mkT(mw,mh)];gl.bindFramebuffer(gl.FRAMEBUFFER,masks[0].framebuffer);gl.viewport(0,0,mw,mh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);prev.forEach(t=>{gl.deleteFramebuffer(t.framebuffer);gl.deleteTexture(t.texture);});}if(!st.pointer.placed){st.pointer.x=w/2;st.pointer.y=h/2;}}
+      function drawTri(target){gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.framebuffer:null);gl.viewport(0,0,target?target.width:canvas.width,target?target.height:canvas.height);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,3);}
+      function frame(now){st.raf=0;if(!st.visible||document.hidden)return;const dt=Math.min(0.05,Math.max(0,(now-st.last)/1000));st.last=now;
+        const wanderOn=s.wander&&!reduce;let tx=st.pointer.x,ty=st.pointer.y;
+        if(!st.pointer.inside&&wanderOn){st.drift=Math.min(1,st.drift+dt/1.2);const wp=wanderAt(now/1000,st.width,st.height);const k=st.drift*st.drift*(3-2*st.drift);tx+=(wp[0]-tx)*k;ty+=(wp[1]-ty)*k;}else st.drift=0;
+        st.presence+=((st.pointer.inside||wanderOn?1:0)-st.presence)*(1-Math.exp(-dt/0.16));
+        if(st.pointer.fresh){st.brush.x=st.brush.px=tx;st.brush.y=st.brush.py=ty;st.pointer.fresh=false;}else{const f=1-Math.exp(-dt/0.035);st.brush.x+=(tx-st.brush.x)*f;st.brush.y+=(ty-st.brush.y)*f;}
+        const bd=new Float32Array(MAX_BURSTS*4);
+        for(let i=st.bursts.length-1;i>=0;i--)if((now-st.bursts[i].start)/1000>=BURST_SECONDS)st.bursts.splice(i,1);
+        const bw=Math.max(60,s.revealRadius*0.9);
+        st.bursts.forEach((b,i)=>{const k=Math.max(0,(now-b.start)/1000/BURST_SECONDS);const reach=Math.hypot(Math.max(b.x,st.width-b.x),Math.max(b.y,st.height-b.y))+bw;bd[i*4]=b.x;bd[i*4+1]=b.y;bd[i*4+2]=reach*Math.sin((k*Math.PI)/2);bd[i*4+3]=1-k*k*k;});
+        if(st.presence>0.002)st.trailUntil=now+s.linger*1000+150;
+        const minFade=floatMask?0:1.5/255;const fade=s.linger>0?dt/s.linger:1;
+        gl.useProgram(maskProg.program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,masks[0].texture);gl.uniform1i(maskProg.u.tPrev,0);gl.uniform2f(maskProg.u.uSize,st.width,st.height);gl.uniform2f(maskProg.u.uFrom,st.brush.px,st.brush.py);gl.uniform2f(maskProg.u.uTo,st.brush.x,st.brush.y);gl.uniform1f(maskProg.u.uRadius,s.revealRadius*(0.45+0.55*st.presence));gl.uniform1f(maskProg.u.uSoftness,s.softness);gl.uniform1f(maskProg.u.uStrength,st.presence);gl.uniform1f(maskProg.u.uFade,Math.max(fade,minFade));gl.uniform1f(maskProg.u.uHold,HOLD);gl.disable(gl.BLEND);drawTri(masks[1]);masks.reverse();st.brush.px=st.brush.x;st.brush.py=st.brush.y;
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(viewProg.program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,masks[0].texture);gl.uniform1i(viewProg.u.tMask,0);gl.uniform2f(viewProg.u.uResolution,canvas.width,canvas.height);gl.uniform2f(viewProg.u.uSize,st.width,st.height);gl.uniform1f(viewProg.u.uCell,Math.max(1,Math.round(s.pixelSize*st.dpr)));const ink=hexToRgb(s.inkColor);gl.uniform3f(viewProg.u.uInk,ink[0],ink[1],ink[2]);const rim=hexToRgb(s.rimColor);gl.uniform3f(viewProg.u.uRimColor,rim[0],rim[1],rim[2]);gl.uniform1f(viewProg.u.uRim,Math.min(Math.max(s.rim,0),0.95));gl.uniform1f(viewProg.u.uReverse,0);gl.uniform1f(viewProg.u.uHold,HOLD);gl.uniform4fv(viewProg.u.uBursts,bd);gl.uniform1f(viewProg.u.uBurstWidth,bw);const intro=Math.min(1,(now-st.introStart)/INTRO_MS);gl.uniform1f(viewProg.u.uIntro,1-Math.pow(1-intro,2));drawTri(null);gl.disable(gl.BLEND);
+        const busy=st.pointer.inside||wanderOn||st.presence>0.002||st.bursts.length>0||now<st.trailUntil||intro<1;
+        if(busy)st.raf=requestAnimationFrame(frame);
+      }
+      const wake=()=>{if(st.raf||!st.visible)return;st.last=performance.now();st.raf=requestAnimationFrame(frame);};
+      const locate=(e)=>{st.pointer.x=e.clientX;st.pointer.y=e.clientY;st.pointer.placed=true;};
+      const onMove=(e)=>{locate(e);if(!st.pointer.inside){st.pointer.inside=true;st.pointer.fresh=true;}wake();};
+      const onLeave=()=>{st.pointer.inside=false;wake();};
+      const onDown=(e)=>{onMove(e);if(!s.clickBurst||(e.pointerType==='mouse'&&e.button!==0))return;if(e.target&&e.target.closest&&e.target.closest('a,button,input,textarea,select,label,[role="button"]'))return;st.bursts.push({x:st.pointer.x,y:st.pointer.y,start:performance.now()});if(st.bursts.length>MAX_BURSTS)st.bursts.shift();wake();};
+      global.addEventListener('pointermove',onMove,{passive:true});global.addEventListener('pointerdown',onDown,{passive:true});document.addEventListener('pointerleave',onLeave);global.addEventListener('resize',applyLayout);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
+      const io=new IntersectionObserver(es=>{st.visible=es.some(en=>en.isIntersecting);if(st.visible)wake();});io.observe(canvas);
+      applyLayout();st.introStart=performance.now();wake();
+      return{destroy(){cancelAnimationFrame(st.raf);global.removeEventListener('pointermove',onMove);global.removeEventListener('pointerdown',onDown);document.removeEventListener('pointerleave',onLeave);global.removeEventListener('resize',applyLayout);io.disconnect();masks.forEach(t=>{gl.deleteFramebuffer(t.framebuffer);gl.deleteTexture(t.texture);});gl.deleteBuffer(vbo);gl.deleteVertexArray(vao);gl.deleteProgram(maskProg.program);gl.deleteProgram(viewProg.program);}}};
+    return { create };
+  })();
+
+  /* ============================================================
+     PAGE CORE — cursor, nav, lenis, transitions, atmosphere setup
+     ============================================================ */
+  const QT = {
+    init(opts) {
+      opts = Object.assign({ fibers:true, veil:true, cursor:true, lenis:true, page:null }, opts||{});
+      const reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // atmosphere
+      if (opts.fibers) {
+        const host = document.querySelector('.qt-bg-fibers');
+        if (host) {
+          const c = document.createElement('canvas'); c.style.width='100%'; c.style.height='100%'; c.style.display='block';
+          host.appendChild(c);
+          try { this.fibers = GF.create(host, c, opts.fibersOpts||{}); } catch(e){ console.error(e); }
+          if (!this.fibers) { const fb=document.querySelector('.qt-fallback'); if(fb) fb.style.display='block'; }
+        }
+      }
+      if (opts.veil) {
+        const c = document.querySelector('.qt-dither-veil');
+        if (c) { try { this.veil = DV.create(c, opts.veilOpts||{}); } catch(e){ console.error(e); } }
+      }
+
+      // custom cursor
+      if (opts.cursor && !reduce && global.matchMedia && global.matchMedia('(hover: hover)').matches) {
+        const ring = document.createElement('div'); ring.className='qt-cursor';
+        const dot = document.createElement('div'); dot.className='qt-cursor-dot';
+        document.body.appendChild(ring); document.body.appendChild(dot);
+        let rx=0,ry=0,dx=0,dy=0;
+        global.addEventListener('pointermove',e=>{dx=e.clientX;dy=e.clientY;dot.style.transform=`translate(${dx}px,${dy}px)`;},{passive:true});
+        (function loop(){rx+=(dx-rx)*0.18;ry+=(dy-ry)*0.18;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop);})();
+        document.addEventListener('pointerover',e=>{if(e.target.closest&&e.target.closest('a,button,input,select,textarea,[role="button"],.qt-hot'))ring.classList.add('hot');});
+        document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('a,button,input,select,textarea,[role="button"],.qt-hot'))ring.classList.remove('hot');});
+        document.body.style.cursor='none';
+        document.querySelectorAll('a,button,input,select,textarea').forEach(el=>el.style.cursor='none');
+      }
+
+      // nav active state
+      const navLinks = document.querySelectorAll('.qt-nav-links a[data-page]');
+      navLinks.forEach(a=>{ if(a.dataset.page===opts.page)a.classList.add('active'); });
+
+      // lenis
+      if (opts.lenis && typeof Lenis!=='undefined') {
+        this.lenis = new Lenis({ autoRaf:true, anchors:true, autoToggle:true, allowNestedScroll:true });
+        global.__lenis = this.lenis;
+      }
+
+      // scroll reveal
+      const reveals = document.querySelectorAll('.qt-reveal');
+      if (!('IntersectionObserver' in global)) reveals.forEach(el=>el.classList.add('visible'));
+      else { const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:0.12}); reveals.forEach(el=>io.observe(el)); }
+
+      // word-by-word reveal: wrap words in spans
+      document.querySelectorAll('.qt-word-reveal').forEach(el=>{
+        if (el.dataset.split) return; el.dataset.split='1';
+        const text = el.textContent; el.textContent='';
+        text.split(/(\s+)/).forEach(w=>{
+          const s=document.createElement('span'); s.textContent=w; s.style.transitionDelay=((el.dataset.delay||0)*1+Math.random()*0.1)+'s';
+          el.appendChild(s);
+        });
+      });
+      const wrIO = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');wrIO.unobserve(e.target);}});},{threshold:0.3});
+      document.querySelectorAll('.qt-word-reveal').forEach(el=>wrIO.observe(el));
+
+      // page transitions
+      const overlay = document.querySelector('.qt-transition');
+      global.addEventListener('qt:navigate', (e)=>{
+        const url = e.detail.url;
+        if (overlay) { overlay.classList.add('active'); setTimeout(()=>{ global.location.href=url; }, 600); }
+        else global.location.href = url;
+      });
+      // intercept internal links with data-transition
+      document.addEventListener('click', e=>{
+        const a = e.target.closest && e.target.closest('a[data-transition]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (!href || href.startsWith('http') || href.startsWith('#')) return;
+        e.preventDefault();
+        global.dispatchEvent(new CustomEvent('qt:navigate',{detail:{url:href}}));
+      });
+
+      return this;
+    },
+
+    /* Count-up animator: animates a number from old to new value */
+    countUp(el, to, opts) {
+      opts = Object.assign({ duration: 800, decimals: 0, prefix:'', suffix:'' }, opts||{});
+      const reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const from = parseFloat(el.dataset.val || '0') || 0;
+      el.dataset.val = to;
+      if (reduce) { el.textContent = opts.prefix + to.toFixed(opts.decimals) + opts.suffix; return; }
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / opts.duration);
+        const e = 1 - Math.pow(1 - t, 3);
+        const v = from + (to - from) * e;
+        el.textContent = opts.prefix + v.toFixed(opts.decimals) + opts.suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    },
+
+    /* Scene/theme broadcaster: sets body theme class + dispatches event
+       so per-page scenes can recolor themselves. */
+    setTheme(theme) {
+      document.body.classList.remove('theme-p1','theme-s1','theme-s2','theme-s3','theme-s4','theme-s5','theme-e1','theme-e2','theme-e3','theme-e4','theme-e5');
+      document.body.classList.add('theme-' + theme);
+      global.dispatchEvent(new CustomEvent('qt:theme', { detail: { theme: theme } }));
+    }
+  };
+
+  global.QT = QT;
+  global.QT_GhostFibers = GF;
+  global.QT_DitherVeil = DV;
+})(window);
+
+</script>
+<script>
+/* ============================================================
+   QuietTrace — Page 03 laboratory math engine (v2)
+   Five real interactive experiments with actual differential-privacy
+   mathematics. All data is synthetic. Noise uses a clearly-labelled
+   non-cryptographic PRNG (Mulberry32) for educational visualization.
+
+   v2 STATE MODEL (scientific correctness):
+     - Sliders set PARAMETERS only. Moving a slider does NOT draw new
+       noise and does NOT spend privacy budget.
+     - Buttons (Run / Release / Spend) trigger the actual computation.
+     - This prevents accidental noise regeneration or budget consumption
+       on rerender, as required by the spec.
+
+   EXP 01 — Telemetry Simulator (synthetic users + events through pipeline)
+   EXP 02 — DP Engine (tune ε, run Laplace releases; 3D Laplace density)
+   EXP 03 — Privacy Budget (sequential composition; spend only on button)
+   EXP 04 — Utility vs Privacy (MAE vs ε over many trials)
+   EXP 05 — System Inspector (full pipeline, clickable stages)
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  /* ---- honest PRNG (Mulberry32). NOT cryptographically secure.
+     Labelled as educational throughout the UI. ---- */
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  /* Laplace(0, b) via inverse CDF: -b * sign(u-0.5) * ln(1 - 2|u-0.5|).
+     Pure function of (rng, b) — no hidden state. */
+  function laplace(rng, b){
+    var u = rng();
+    var s = u < 0.5 ? -1 : 1;
+    var mag = Math.log(1 - 2*Math.abs(u-0.5));
+    return s * b * mag;
+  }
+  /* Laplace probability density: f(x; 0, b) = (1/(2b)) * exp(-|x|/b).
+     Used by the 3D distribution surface in EXP 02 and the film. */
+  function laplaceDensity(x, b){
+    return (1/(2*b)) * Math.exp(-Math.abs(x)/b);
+  }
+
+  /* Sensitivity for a bounded count query under per-user contribution
+     cap k and adjacency "differ in one user's full record set":
+     Δf = k. Derived explicitly, not assumed. */
+  function sensitivity(k){ return k; }
+
+  var LAB = {
+    rng: mulberry32,
+    laplace: laplace,
+    laplaceDensity: laplaceDensity,
+    sensitivity: sensitivity,
+
+    /* ---- EXP 01: Telemetry Simulator ----
+       Synthetic users generate events with properties. The SDK allowlist
+       applies REAL rules (mirrors Page 01). Contribution cap k is ENFORCED.
+       Returns actual counts — the visualization reflects them.
+       REJECTIONS are tracked PER RULE so the UI can teach WHY events drop. */
+    telemetrySim: function(opts){
+      opts = Object.assign({ users: 50, errorTypes: 6, eventRate: 1.4, allowlistRejectRate: 0.25, k: 5, seed: 42 }, opts||{});
+      var rng = mulberry32(opts.seed);
+      var types = ['NullRef','Timeout','ParseError','AuthFail','MemoryLeak','NetworkDrop'].slice(0,opts.errorTypes);
+      var versions = ['v1.2','v1.3','v1.4','v1.5'];
+      // Real allowlist rule (mirrors Page 01). Returns null if ACCEPTED,
+      // or a short reason key if REJECTED. The reason is tracked per-event
+      // so the breakdown panel can explain the rejection rate.
+      // Rule order matters: the FIRST failing rule is the cited reason.
+      var REJECT_REASONS = [
+        { key:'no-version',   label:'No app version',        why:'event carries no version tag' },
+        { key:'log-type',     label:'Type not allowlisted',  why:'only error/crash events pass (logs excluded)' },
+        { key:'has-user-id',  label:'Contains user ID',      why:'direct identifier stripped locally' },
+        { key:'has-url',      label:'Contains URL',          why:'URL may carry query-string identifiers' },
+        { key:'has-ip',       label:'Contains IP address',   why:'network identifier stripped locally' },
+        { key:'message-long', label:'Message > 64 chars',    why:'free-text truncated to bound leakage' }
+      ];
+      function check(ev){
+        if (!ev.version) return 'no-version';
+        if (ev.type === 'log') return 'log-type';
+        if (ev.hasUserId) return 'has-user-id';
+        if (ev.hasUrl) return 'has-url';
+        if (ev.hasIp) return 'has-ip';
+        if (ev.messageLen > 64) return 'message-long';
+        return null;
+      }
+      var users = [];
+      for (var i=0;i<opts.users;i++) users.push({ id:i, events:[], acceptedCount:0, rawCount:0 });
+      var raw=0, accepted=0, rejected=0, capped=0;
+      var agg = {}; types.forEach(function(t){ agg[t]=0; });
+      // per-rule rejection counts + a rolling feed of recent rejections
+      var rejectByRule = {}; REJECT_REASONS.forEach(function(r){ rejectByRule[r.key]=0; });
+      var rejectFeed = [];      // most-recent-first {rule, why, type}
+      var FEED_MAX = 12;
+      users.forEach(function(u){
+        var n = Math.round(rng()*opts.eventRate*4)+1;
+        for (var e=0;e<n;e++){
+          raw++;
+          u.rawCount++;
+          var ev = {
+            type: ['error','log','crash','log','error'][Math.floor(rng()*5)],
+            version: versions[Math.floor(rng()*versions.length)],
+            hasUserId: rng() < 0.35,
+            hasUrl: rng() < 0.4,
+            hasIp: rng() < 0.3,
+            messageLen: Math.floor(rng()*120)
+          };
+          var reason = check(ev);
+          if (reason){
+            rejected++;
+            rejectByRule[reason]++;
+            rejectFeed.unshift({ rule:reason, why:reasonLabel(reason), type:ev.type });
+            if (rejectFeed.length > FEED_MAX) rejectFeed.length = FEED_MAX;
+            continue;
+          }
+          // enforce contribution cap k
+          if (u.acceptedCount >= opts.k){ capped++; continue; }
+          u.acceptedCount++;
+          accepted++;
+          u.events.push(ev.type);
+          agg[ev.type] = (agg[ev.type]||0) + 1;
+        }
+      });
+      function reasonLabel(key){ for (var i=0;i<REJECT_REASONS.length;i++){ if (REJECT_REASONS[i].key===key) return REJECT_REASONS[i].why; } return key; }
+      return {
+        raw:raw, accepted:accepted, rejected:rejected, capped:capped,
+        agg:agg, types:types, users:users,
+        rejectByRule:rejectByRule, rejectFeed:rejectFeed, rejectReasons:REJECT_REASONS
+      };
+    },
+
+    /* ---- EXP 02: DP Engine ----
+       M(D) = f(D) + Laplace(0, Δf/ε). Pure: same seed → same release. */
+    dpRelease: function(truth, sens, eps, seed){
+      var b = sens / eps;
+      var rng = mulberry32(seed || (Math.random()*1e9|0));
+      var noise = laplace(rng, b);
+      return { truth:truth, noise:noise, released: truth+noise, b:b, eps:eps, sensitivity:sens, seed:seed };
+    },
+    dpReleaseMany: function(truth, sens, eps, n, seed){
+      var rng = mulberry32(seed || (Math.random()*1e9|0));
+      var b = sens / eps;
+      var out = [];
+      for (var i=0;i<n;i++){ var noise = laplace(rng, b); out.push({ truth:truth, noise:noise, released: truth+noise }); }
+      return out;
+    },
+
+    /* ---- EXP 03: Privacy Budget ----
+       Sequential composition: each ε-release spends ε. Total spent = Σεi.
+       Pure function of (totalEps, releases) — does NOT mutate state.
+       The HTML button is the only thing that appends to the releases array,
+       so moving the total/per slider never spends budget. */
+    budgetTrack: function(totalEps, releases){
+      var spent = releases.reduce(function(s,r){ return s + r.eps; }, 0);
+      return { total: totalEps, spent: spent, remaining: Math.max(0, totalEps - spent), breached: spent > totalEps };
+    },
+
+    /* ---- EXP 04: Utility vs Privacy ----
+       Run many trials at a given ε, compute MAE and RMSE. Pure. */
+    utilityVsPrivacy: function(truth, sens, eps, trials, seed){
+      var rs = LAB.dpReleaseMany(truth, sens, eps, trials, seed);
+      var sumErr=0, sumErr2=0;
+      rs.forEach(function(r){ var e=Math.abs(r.released - truth); sumErr+=e; sumErr2+=e*e; });
+      return { mae:sumErr/trials, rmse:Math.sqrt(sumErr2/trials), trials:rs, eps:eps, b: sens/eps };
+    },
+
+    /* ---- EXP 05: System Inspector ----
+       Composes the full pipeline: raw → filtered → capped → aggregated → DP-released. */
+    fullPipeline: function(opts){
+      opts = Object.assign({ users:80, errorTypes:6, eventRate:1.5, allowlistRejectRate:0.25, k:5, eps:0.5, seed: 7 }, opts||{});
+      var sim = LAB.telemetrySim(opts);
+      var sens = LAB.sensitivity(opts.k);
+      var releases = {};
+      sim.types.forEach(function(t){
+        releases[t] = LAB.dpRelease(sim.agg[t], sens, opts.eps, opts.seed*100 + t.charCodeAt(0));
+      });
+      return { sim:sim, releases:releases, sensitivity:sens, eps:opts.eps, k:opts.k };
+    }
+  };
+
+  global.QT_Lab = LAB;
+})(window);
+
+</script>
+<script>
+/* ============================================================
+   QuietTrace — Page 03 laboratory 3D visualizations (lab-three.js)
+   A 3D Three.js visualization for EACH of the 5 experiments.
+   Every viz is driven by the real QT_Lab outputs — no fake animation.
+
+   EXP 01 — Telemetry: 3D pipeline of nodes; particles flow raw →
+            filter → cap → aggregate, color-coded by accept/reject/cap.
+   EXP 02 — DP Engine: a 3D Laplace distribution surface that morphs
+            with ε; a marker shows the sampled noise; trial history
+            accumulates as floating bars.
+   EXP 03 — Privacy Budget: a 3D reservoir (cylinder) whose fill level
+            drops with each spend; breaches flash red.
+   EXP 04 — Utility vs Privacy: 3D scatter of released values around
+            the truth plane; ε changes the spread.
+   EXP 05 — System Inspector: 5 clickable 3D stage nodes connected by
+            flowing particles; selecting a node shows its data contract.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  // round point texture
+  function pTex(){
+    var c=document.createElement('canvas');c.width=c.height=64;
+    var g=c.getContext('2d');var gr=g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.3,'rgba(255,255,255,0.85)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);
+  }
+
+  function makeRenderer(container){
+    var w=container.clientWidth||1, h=container.clientHeight||1;
+    var r=new THREE.WebGLRenderer({alpha:true,antialias:true});
+    r.setPixelRatio(Math.min(global.devicePixelRatio||1,2));
+    r.setSize(w,h); r.setClearColor(0x000000,0);
+    container.appendChild(r.domElement);
+    r.domElement.style.display='block';r.domElement.style.width='100%';r.domElement.style.height='100%';
+    return r;
+  }
+
+  function pointMaterial(tex, pr){
+    return new THREE.RawShaderMaterial({
+      uniforms:{uTex:{value:tex},uPR:{value:pr}},
+      vertexShader:`precision highp float;attribute vec3 position;attribute float size;attribute vec3 aColor;varying vec3 vC;uniform float uPR;uniform mat4 modelViewMatrix;uniform mat4 projectionMatrix;void main(){vC=aColor;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*uPR*(220.0/-mv.z);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader:`precision highp float;uniform sampler2D uTex;varying vec3 vC;void main(){vec4 t=texture2D(uTex,gl_PointCoord);if(t.a<0.02)discard;gl_FragColor=vec4(vC,t.a);}`,
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+    });
+  }
+
+  function makePoints(count, colorHex, tex, pr, sizeMin, sizeMax){
+    sizeMin=sizeMin||1; sizeMax=sizeMax||2;
+    var pos=new Float32Array(count*3), col=new Float32Array(count*3), sz=new Float32Array(count);
+    var c=new THREE.Color(colorHex);
+    for(var i=0;i<count;i++){pos[i*3]=0;pos[i*3+1]=0;pos[i*3+2]=0;col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;sz[i]=sizeMin+Math.random()*(sizeMax-sizeMin);}
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+    g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+    return {points:new THREE.Points(g,pointMaterial(tex,pr)), geo:g};
+  }
+
+  function baseLoop(renderer, scene, camera, container, update){
+    var reduce=global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var raf=0, visible=true, last=performance.now();
+    function onResize(){var w=container.clientWidth||1,h=container.clientHeight||1;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+    var ro=new ResizeObserver(onResize); ro.observe(container);
+    var io=new IntersectionObserver(function(es){visible=es.some(function(e){return e.isIntersecting;});if(visible)wake();}); io.observe(container);
+    function wake(){if(!raf&&visible)raf=requestAnimationFrame(loop);}
+    function loop(){
+      raf=0; if(!visible||document.hidden)return;
+      var now=performance.now(); var dt=Math.min(0.05,(now-last)/1000); last=now;
+      update(dt, reduce);
+      renderer.render(scene,camera);
+      raf=requestAnimationFrame(loop);
+    }
+    wake();
+    return {
+      destroy(){cancelAnimationFrame(raf);ro.disconnect();io.disconnect();renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}
+    };
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     EXP 01 — TELEMETRY SIMULATOR 3D
+     4 pipeline stages as 3D nodes (Raw → Filter → Cap → Aggregate).
+     Particles flow between them; color reflects actual outcome.
+     ════════════════════════════════════════════════════════════ */
+  function telemetryViz(container, palette){
+    var renderer=makeRenderer(container);
+    var scene=new THREE.Scene();
+    var camera=new THREE.PerspectiveCamera(50,1,0.1,100); camera.position.set(0,0,16);
+    var tex=pTex();
+    // 4 stage nodes along x
+    var stages=[
+      {x:-7, color:palette.a, label:'RAW'},
+      {x:-2.5, color:palette.b, label:'FILTER'},
+      {x:2.5, color:palette.a, label:'CAP'},
+      {x:7, color:palette.b, label:'AGGREGATE'}
+    ];
+    var stageMeshes=[];
+    stages.forEach(function(s){
+      var node=new THREE.Mesh(new THREE.IcosahedronGeometry(0.9,0),new THREE.MeshBasicMaterial({color:s.color,wireframe:true,transparent:true,opacity:0.6}));
+      node.position.set(s.x,0,0); scene.add(node);
+      var core=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,16),new THREE.MeshBasicMaterial({color:s.color}));
+      core.position.set(s.x,0,0); scene.add(core);
+      stageMeshes.push({node:node,core:core});
+    });
+    // connecting lines
+    for(var i=0;i<3;i++){
+      var lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(stages[i].x,0,0),new THREE.Vector3(stages[i+1].x,0,0)]);
+      scene.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:palette.a,transparent:true,opacity:0.25})));
+    }
+    // particles — one pool, recycled. Each has a stage 0..3 progress + state.
+    var N=400;
+    var pos=new Float32Array(N*3), col=new Float32Array(N*3), sz=new Float32Array(N);
+    for(var i=0;i<N;i++){pos[i*3]=stages[0].x;sz[i]=1+Math.random();}
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+    g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+    var pts=new THREE.Points(g,pointMaterial(tex,renderer.getPixelRatio())); scene.add(pts);
+    // per-particle state
+    var prog=new Float32Array(N), st=new Int8Array(N), outcome=new Int8Array(N); // outcome: 0=ok,1=rejected,2=capped
+    for(var i=0;i<N;i++){prog[i]=Math.random();st[i]=0;}
+    var cOK=new THREE.Color(palette.a), cRej=new THREE.Color(0xb5633a), cCap=new THREE.Color(0xd4a657);
+    var sim=null;
+    var api={
+      setSim(s){ sim=s; },
+      destroy(){},
+      reset(){ for(var i=0;i<N;i++){prog[i]=0;st[i]=0;outcome[i]=0;} }
+    };
+    var handle=baseLoop(renderer,scene,camera,container,function(dt,reduce){
+      // color particles based on outcome
+      for(var i=0;i<N;i++){
+        if(st[i]===0){ // flowing forward
+          prog[i]+=dt*0.5;
+          if(prog[i]>=1){ prog[i]=0; st[i]=1; } // wrap
+        }
+        var seg=Math.min(3, Math.floor(prog[i]*4));
+        var segP=prog[i]*4-seg;
+        var x1=stages[seg].x, x2=stages[Math.min(3,seg+1)].x;
+        pos[i*3]=x1+(x2-x1)*segP;
+        pos[i*3+1]=Math.sin(global.performance.now()*0.001+i)*0.3;
+        // assign outcome using sim ratio when entering filter region
+        if(sim && seg===1 && outcome[i]===0){
+          var r=Math.random();
+          var tot=sim.accepted+sim.rejected+sim.capped;
+          if(tot>0){
+            if(r<sim.rejected/tot) outcome[i]=1;
+            else if(r<(sim.rejected+sim.capped)/tot) outcome[i]=2;
+            else outcome[i]=3;
+          }
+        }
+        var c = outcome[i]===1?cRej : outcome[i]===2?cCap : cOK;
+        col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+      }
+      g.attributes.position.needsUpdate=true;
+      g.attributes.aColor.needsUpdate=true;
+      stageMeshes.forEach(function(m,idx){m.node.rotation.y+=dt*0.3;m.core.scale.setScalar(1+Math.sin(global.performance.now()*0.002+idx)*0.15);});
+      camera.position.x=Math.sin(global.performance.now()*0.0002)*1.5;
+      camera.lookAt(0,0,0);
+    });
+    api.destroy=handle.destroy;
+    return api;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     EXP 02 — DP ENGINE 3D
+     A 3D Laplace distribution surface (wireframe) that morphs with ε.
+     A glowing marker shows the latest sampled noise. Trial history
+     accumulates as floating bars around the truth line.
+     ════════════════════════════════════════════════════════════ */
+  function dpEngineViz(container, palette){
+    var renderer=makeRenderer(container);
+    var scene=new THREE.Scene();
+    var camera=new THREE.PerspectiveCamera(50,1,0.1,100); camera.position.set(0,3,14); camera.lookAt(0,0,0);
+    // Laplace surface
+    var SG=60;
+    var surfGeo=new THREE.PlaneGeometry(12,6,SG-1,30-1);
+    var surfMat=new THREE.MeshBasicMaterial({color:palette.a,wireframe:true,transparent:true,opacity:0.5});
+    var surf=new THREE.Mesh(surfGeo,surfMat); surf.rotation.x=-Math.PI/2.5; surf.position.y=-1.5; scene.add(surf);
+    var surfPos=surfGeo.attributes.position.array;
+    // truth line (vertical)
+    var truthLine=new THREE.Mesh(new THREE.BoxGeometry(0.08,4,0.08),new THREE.MeshBasicMaterial({color:0xf4ede0,transparent:true,opacity:0.6}));
+    truthLine.position.set(0,0,0); scene.add(truthLine);
+    // released marker
+    var marker=new THREE.Mesh(new THREE.SphereGeometry(0.3,20,20),new THREE.MeshBasicMaterial({color:palette.b}));
+    marker.position.set(0,0,1); scene.add(marker);
+    var markerHalo=new THREE.Mesh(new THREE.SphereGeometry(0.6,20,20),new THREE.MeshBasicMaterial({color:palette.b,transparent:true,opacity:0.2,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(markerHalo);
+    // trial history bars
+    var historyBars=[];
+    var api={
+      setParams(eps, sens, truth){
+        // morph the surface using the REAL Laplace density
+        var b=sens/eps;
+        for(var i=0;i<surfPos.length;i+=3){
+          var x=surfPos[i];
+          surfPos[i+1]=QT_Lab.laplaceDensity(x*1.5, b)*b*8; // scale for visibility
+        }
+        surfGeo.attributes.position.needsUpdate=true;
+      },
+      showRelease(release){
+        // marker x = noise, y = released scaled
+        marker.position.x=Math.max(-5,Math.min(5, release.noise*0.5));
+        marker.position.y=Math.max(-2,Math.min(3, (release.released-release.truth)*0.05));
+        markerHalo.position.copy(marker.position);
+        // add a history bar
+        var bar=new THREE.Mesh(new THREE.BoxGeometry(0.15,Math.max(0.1,Math.abs(release.noise)*0.3),0.15),new THREE.MeshBasicMaterial({color:palette.a,transparent:true,opacity:0.5}));
+        bar.position.set(Math.max(-5,Math.min(5, release.noise*0.5)), -1.5, -2+historyBars.length*0.05);
+        scene.add(bar); historyBars.push(bar);
+        if(historyBars.length>20){var old=historyBars.shift();scene.remove(old);old.geometry.dispose();old.material.dispose();}
+      },
+      destroy(){}
+    };
+    var handle=baseLoop(renderer,scene,camera,container,function(dt,reduce){
+      marker.scale.setScalar(1+Math.sin(global.performance.now()*0.004)*0.2);
+      markerHalo.scale.setScalar(1+Math.sin(global.performance.now()*0.003)*0.3);
+      surf.rotation.z+=dt*0.05;
+      camera.position.x=Math.sin(global.performance.now()*0.0002)*1.5;
+      camera.lookAt(0,0,0);
+    });
+    api.destroy=handle.destroy;
+    return api;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     EXP 03 — PRIVACY BUDGET 3D
+     A 3D reservoir (cylinder) whose fill level drops with each spend.
+     Breaches flash red. Particles fall from the top as "spent" energy.
+     ════════════════════════════════════════════════════════════ */
+  function budgetViz(container, palette){
+    var renderer=makeRenderer(container);
+    var scene=new THREE.Scene();
+    var camera=new THREE.PerspectiveCamera(50,1,0.1,100); camera.position.set(0,1,10); camera.lookAt(0,0,0);
+    // reservoir: outer wireframe cylinder
+    var outer=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,5,32,1,true),new THREE.MeshBasicMaterial({color:palette.a,wireframe:true,transparent:true,opacity:0.4,side:THREE.DoubleSide}));
+    scene.add(outer);
+    // fill mesh (scales with remaining fraction)
+    var fillMat=new THREE.MeshBasicMaterial({color:palette.b,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false});
+    var fill=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,5,32),fillMat);
+    fill.position.y=-2.5; scene.add(fill);
+    // top ring
+    var topRing=new THREE.Mesh(new THREE.RingGeometry(2.1,2.3,32),new THREE.MeshBasicMaterial({color:palette.a,transparent:true,opacity:0.8,side:THREE.DoubleSide}));
+    topRing.rotation.x=Math.PI/2; topRing.position.y=2.5; scene.add(topRing);
+    // falling "spent" particles
+    var N=200, pos=new Float32Array(N*3), col=new Float32Array(N*3), sz=new Float32Array(N);
+    var cSpend=new THREE.Color(palette.a);
+    for(var i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*4;pos[i*3+1]=Math.random()*5;pos[i*3+2]=(Math.random()-0.5)*4;col[i*3]=cSpend.r;col[i*3+1]=cSpend.g;col[i*3+2]=cSpend.b;sz[i]=0.5+Math.random();}
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+    g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+    var tex=pTex();
+    var pts=new THREE.Points(g,pointMaterial(tex,renderer.getPixelRatio())); scene.add(pts);
+    var remaining=1, breach=false;
+    var api={
+      setBudget(b){ remaining=b.remaining/Math.max(0.001,b.total); breach=b.breached;
+        fill.scale.y=Math.max(0.001,remaining); fill.position.y=-2.5+(remaining-1)*2.5;
+        fillMat.color.setHex(breach?0xb5633a:palette.b);
+        fillMat.opacity = breach?0.7:0.5;
+      },
+      destroy(){}
+    };
+    var handle=baseLoop(renderer,scene,camera,container,function(dt,reduce){
+      topRing.scale.setScalar(1+Math.sin(global.performance.now()*0.002)*0.05);
+      outer.rotation.y+=dt*0.2;
+      for(var i=0;i<N;i++){
+        pos[i*3+1]-=dt*1.5;
+        if(pos[i*3+1]<-2.5){pos[i*3+1]=2.5;pos[i*3]=(Math.random()-0.5)*4;pos[i*3+2]=(Math.random()-0.5)*4;}
+      }
+      g.attributes.position.needsUpdate=true;
+      if(breach){ fillMat.opacity=0.5+Math.sin(global.performance.now()*0.01)*0.3; }
+      camera.position.x=Math.sin(global.performance.now()*0.0002)*1.2;
+      camera.lookAt(0,0,0);
+    });
+    api.destroy=handle.destroy;
+    return api;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     EXP 04 — UTILITY VS PRIVACY 3D
+     3D scatter of released values around the truth plane.
+     ε changes the spread. Trials accumulate as floating points.
+     ════════════════════════════════════════════════════════════ */
+  function utilityViz(container, palette){
+    var renderer=makeRenderer(container);
+    var scene=new THREE.Scene();
+    var camera=new THREE.PerspectiveCamera(50,1,0.1,100); camera.position.set(0,2,12); camera.lookAt(0,0,0);
+    // truth plane (a flat grid)
+    var grid=new THREE.GridHelper(10,10,palette.b,palette.b); grid.material.transparent=true; grid.material.opacity=0.25; scene.add(grid);
+    // truth marker (tall pillar)
+    var truthPillar=new THREE.Mesh(new THREE.BoxGeometry(0.2,3,0.2),new THREE.MeshBasicMaterial({color:0xf4ede0,transparent:true,opacity:0.7}));
+    truthPillar.position.set(0,1.5,0); scene.add(truthPillar);
+    // scatter points pool (grown dynamically)
+    var tex=pTex();
+    var scatterPoints=[];
+    var MAXP=400;
+    var pos=new Float32Array(MAXP*3), col=new Float32Array(MAXP*3), sz=new Float32Array(MAXP);
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+    g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+    g.setDrawRange(0,0);
+    var pts=new THREE.Points(g,pointMaterial(tex,renderer.getPixelRatio())); scene.add(pts);
+    var cA=new THREE.Color(palette.a), cB=new THREE.Color(palette.b);
+    var count=0;
+    var api={
+      setTrials(trials, truth){
+        count=Math.min(MAXP, trials.length);
+        for(var i=0;i<count;i++){
+          var err=trials[i].released-truth;
+          pos[i*3]=(Math.random()-0.5)*8;
+          pos[i*3+1]=1.5+err*0.04;
+          pos[i*3+2]=(Math.random()-0.5)*8;
+          var c = Math.abs(err)>5?cB:cA;
+          col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+          sz[i]=1.5;
+        }
+        g.attributes.position.needsUpdate=true; g.attributes.aColor.needsUpdate=true; g.attributes.size.needsUpdate=true;
+        g.setDrawRange(0,count);
+      },
+      destroy(){}
+    };
+    var handle=baseLoop(renderer,scene,camera,container,function(dt,reduce){
+      truthPillar.scale.y=1+Math.sin(global.performance.now()*0.003)*0.05;
+      grid.rotation.y+=dt*0.02;
+      camera.position.x=Math.sin(global.performance.now()*0.00015)*2;
+      camera.position.y=2+Math.cos(global.performance.now()*0.0002)*1;
+      camera.lookAt(0,1,0);
+    });
+    api.destroy=handle.destroy;
+    return api;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     EXP 05 — SYSTEM INSPECTOR 3D
+     5 clickable 3D stage nodes connected by flowing particles.
+     Selecting a node shows its data contract (handled by HTML).
+     ════════════════════════════════════════════════════════════ */
+  function inspectorViz(container, palette){
+    var renderer=makeRenderer(container);
+    var scene=new THREE.Scene();
+    var camera=new THREE.PerspectiveCamera(50,1,0.1,100); camera.position.set(0,2,14); camera.lookAt(0,0,0);
+    var raycaster=new THREE.Raycaster(); var mouse=new THREE.Vector2();
+    var stages=[
+      {x:-7, color:palette.a, label:'RAW', info:'Synthetic events generated per user.'},
+      {x:-3.5, color:palette.b, label:'FILTER', info:'Allowlist applied on device. Disallowed fields discarded locally.'},
+      {x:0, color:palette.a, label:'CAP', info:'Contribution bound k enforced per user per period.'},
+      {x:3.5, color:palette.b, label:'AGGREGATE', info:'Bounded events summed per error type. Sensitivity Δf = k.'},
+      {x:7, color:palette.a, label:'RELEASE', info:'Laplace(0, Δf/ε) noise added. Released to developer.'}
+    ];
+    var nodes=[];
+    stages.forEach(function(s){
+      var node=new THREE.Mesh(new THREE.IcosahedronGeometry(0.9,0),new THREE.MeshBasicMaterial({color:s.color,wireframe:true,transparent:true,opacity:0.6}));
+      node.position.set(s.x,0,0); node.userData=s; scene.add(node);
+      var core=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,16),new THREE.MeshBasicMaterial({color:s.color}));
+      core.position.set(s.x,0,0); scene.add(core);
+      nodes.push({node:node,core:core,stage:s});
+    });
+    // connectors
+    for(var i=0;i<4;i++){
+      var lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(stages[i].x,0,0),new THREE.Vector3(stages[i+1].x,0,0)]);
+      scene.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:palette.a,transparent:true,opacity:0.25})));
+    }
+    // flowing particles
+    var N=300, pos=new Float32Array(N*3), col=new Float32Array(N*3), sz=new Float32Array(N);
+    var cF=new THREE.Color(palette.a);
+    for(var i=0;i<N;i++){pos[i*3]=stages[0].x;col[i*3]=cF.r;col[i*3+1]=cF.g;col[i*3+2]=cF.b;sz[i]=1+Math.random();}
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+    g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+    var tex=pTex();
+    var pts=new THREE.Points(g,pointMaterial(tex,renderer.getPixelRatio())); scene.add(pts);
+    var prog=new Float32Array(N);
+    for(var i=0;i<N;i++)prog[i]=Math.random();
+    var selected=-1;
+    var onSelectCb=null;
+    function pick(e){
+      var r=container.getBoundingClientRect();
+      mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+      raycaster.setFromCamera(mouse,camera);
+      var hits=raycaster.intersectObjects(nodes.map(function(n){return n.node;}));
+      if(hits.length){ var idx=nodes.indexOf(nodes.find(function(n){return n.node===hits[0].object;})); selected=idx; if(onSelectCb)onSelectCb(idx); }
+    }
+    container.addEventListener('click', pick);
+    var api={
+      onSelect(cb){ onSelectCb=cb; },
+      destroy(){ container.removeEventListener('click',pick); }
+    };
+    var handle=baseLoop(renderer,scene,camera,container,function(dt,reduce){
+      for(var i=0;i<N;i++){prog[i]+=dt*0.4;if(prog[i]>1)prog[i]-=1;var seg=Math.min(3,Math.floor(prog[i]*4));var sp=prog[i]*4-seg;pos[i*3]=stages[seg].x+(stages[seg+1].x-stages[seg].x)*sp;pos[i*3+1]=Math.sin(global.performance.now()*0.001+i)*0.4;}
+      g.attributes.position.needsUpdate=true;
+      nodes.forEach(function(n,idx){n.node.rotation.y+=dt*0.3;n.core.scale.setScalar(1+Math.sin(global.performance.now()*0.002+idx)*0.15);n.node.material.opacity= idx===selected?0.95:0.5;n.core.scale.multiplyScalar(idx===selected?1.4:1);});
+      camera.position.x=Math.sin(global.performance.now()*0.00015)*1.5;
+      camera.lookAt(0,0,0);
+    });
+    api.destroy=function(){container.removeEventListener('click',pick);handle.destroy();};
+    return api;
+  }
+
+  global.QT_LabThree = {
+    telemetryViz: telemetryViz,
+    dpEngineViz: dpEngineViz,
+    budgetViz: budgetViz,
+    utilityViz: utilityViz,
+    inspectorViz: inspectorViz
+  };
+})(window);
+
+</script>
+<script>
+window.addEventListener('load', function () {
+  QT.init({ page: 'laboratory', fibers: { glow: 1.0, brightness: 1.3 }, veil: {} });
+
+  // ── per-experiment theme switching on scroll ──
+  var themes = ['e1','e2','e3','e4','e5'];
+  var exps = document.querySelectorAll('.qt-exp');
+  var curTheme = 'e1';
+  function setTheme(t){ if(t===curTheme)return; curTheme=t; QT.setTheme(t); }
+  if ('IntersectionObserver' in window) {
+    var tio = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in-view'); var idx=[].indexOf.call(exps,e.target); if(idx>=0) setTheme(themes[idx]); } else { e.target.classList.remove('in-view'); } });
+    }, { threshold: 0.35 });
+    exps.forEach(function(el){ tio.observe(el); });
+  }
+
+  // ── lazy-load Three.js + lab-three.js when first experiment nears viewport ──
+  var threeLoaded = false;
+  var vizes = {};
+  function loadThree(cb){
+    if (threeLoaded){ cb(); return; }
+    threeLoaded = true;
+    var s=document.createElement('script'); s.src='https://unpkg.com/three@0.149.0/build/three.min.js';
+    /* lab-three.js inlined above — call cb directly once Three.js is ready */
+    s.onload=function(){ cb(); };
+    document.body.appendChild(s);
+  }
+
+  function ensureViz(idx, cb){
+    loadThree(function(){
+      if (vizes[idx]) { cb(vizes[idx]); return; }
+      var palettes = {
+        1:{a:0x22d3ee,b:0x2dd4bf}, 2:{a:0x8b5cf6,b:0xec4899}, 3:{a:0xf59e0b,b:0xfbbf24},
+        4:{a:0xfb7185,b:0x3b82f6}, 5:{a:0x10b981,b:0x22d3ee}
+      };
+      var canvas = document.getElementById('exp'+idx+'-canvas');
+      if (idx===1) vizes[1]=QT_LabThree.telemetryViz(canvas, palettes[1]);
+      if (idx===2) vizes[2]=QT_LabThree.dpEngineViz(canvas, palettes[2]);
+      if (idx===3) vizes[3]=QT_LabThree.budgetViz(canvas, palettes[3]);
+      if (idx===4) vizes[4]=QT_LabThree.utilityViz(canvas, palettes[4]);
+      if (idx===5) vizes[5]=QT_LabThree.inspectorViz(canvas, palettes[5]);
+      cb(vizes[idx]);
+    });
+  }
+
+  // load when each experiment's canvas nears viewport
+  [1,2,3,4,5].forEach(function(idx){
+    var canvas=document.getElementById('exp'+idx+'-canvas');
+    if ('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){ if(es.some(function(e){return e.isIntersecting;})){ ensureViz(idx, function(){}); io.disconnect(); } }, { rootMargin:'200px' });
+      io.observe(canvas);
+    } else ensureViz(idx, function(){});
+  });
+
+  /* ============ EXP 01: TELEMETRY SIMULATOR ============ */
+  (function(){
+    var users=document.getElementById('exp1-users'), rate=document.getElementById('exp1-rate'), k=document.getElementById('exp1-k');
+    var uv=document.getElementById('exp1-users-v'), rv=document.getElementById('exp1-rate-v'), kv=document.getElementById('exp1-k-v');
+    function sync(){ uv.textContent=users.value; rv.textContent=rate.value; kv.textContent=k.value; }
+    [users,rate,k].forEach(function(el){ el.addEventListener('input', sync); });
+
+    // --- Rejection-reasons breakdown (teaches WHY events drop) ---
+    var rbGrid=document.getElementById('exp1-rb-grid');
+    var rfFeed=document.getElementById('exp1-rf-feed');
+    var ruleRows={}; // key -> {count, bar} DOM refs
+    function buildRuleRows(reasons){
+      rbGrid.innerHTML='';
+      reasons.forEach(function(r){
+        var row=document.createElement('div'); row.className='qt-rb-rule';
+        row.innerHTML=
+          '<div class="qt-rb-label"><span>'+r.label+'</span><span class="qt-rb-key">'+r.key+'</span></div>'+
+          '<div class="qt-rb-count" data-key="'+r.key+'">0</div>'+
+          '<div class="qt-rb-bar"><span data-bar="'+r.key+'"></span></div>';
+        rbGrid.appendChild(row);
+        ruleRows[r.key]={ count: row.querySelector('.qt-rb-count'), bar: row.querySelector('[data-bar="'+r.key+'"]') };
+      });
+    }
+    function updateBreakdown(r){
+      if (!Object.keys(ruleRows).length) buildRuleRows(r.rejectReasons);
+      var maxRule=0;
+      Object.keys(r.rejectByRule).forEach(function(key){ if (r.rejectByRule[key]>maxRule) maxRule=r.rejectByRule[key]; });
+      Object.keys(ruleRows).forEach(function(key){
+        var n=r.rejectByRule[key]||0;
+        ruleRows[key].count.textContent=n;
+        // bar = share of the most-rejected rule (so the dominant reason stands out)
+        ruleRows[key].bar.style.width = (maxRule>0 ? Math.round(100*n/maxRule) : 0)+'%';
+      });
+      // stream recent rejects (most-recent-first), capped to feed height
+      rfFeed.innerHTML='';
+      r.rejectFeed.forEach(function(item){
+        var el=document.createElement('div'); el.className='qt-rf-item';
+        el.innerHTML='<span class="qt-rf-rule">'+item.rule+'</span> · <span class="qt-rf-why">'+item.why+'</span>';
+        rfFeed.appendChild(el);
+      });
+      if (!r.rejectFeed.length){
+        rfFeed.innerHTML='<div class="qt-rf-item" style="opacity:.6">No rejections this period — every raw event passed the allowlist.</div>';
+      }
+    }
+
+    function run(){
+      sync();
+      var r = QT_Lab.telemetrySim({ users:+users.value, eventRate:+rate.value, k:+k.value, seed: (Math.random()*1e6|0) });
+      QT.countUp(document.getElementById('s-raw'), r.raw);
+      QT.countUp(document.getElementById('s-acc'), r.accepted);
+      QT.countUp(document.getElementById('s-rej'), r.rejected);
+      QT.countUp(document.getElementById('s-cap'), r.capped);
+      updateBreakdown(r);
+      if (vizes[1]) vizes[1].setSim(r);
+    }
+    document.getElementById('exp1-run').addEventListener('click', run);
+    sync(); run();
+  })();
+
+  /* ============ EXP 02: DP ENGINE ============ */
+  (function(){
+    var truth=document.getElementById('exp2-truth'), sens=document.getElementById('exp2-sens'), eps=document.getElementById('exp2-eps');
+    var tv=document.getElementById('exp2-truth-v'), sv=document.getElementById('exp2-sens-v'), ev=document.getElementById('exp2-eps-v'), bv=document.getElementById('exp2-b');
+    var count=0;
+    function sync(){
+      tv.textContent=truth.value; sv.textContent=sens.value; ev.textContent=(+eps.value).toFixed(2);
+      bv.textContent=(+sens.value/+eps.value).toFixed(2);
+      document.getElementById('e2-true').textContent=truth.value;
+      // morph the 3D surface (params only — does NOT draw noise)
+      if (vizes[2]) vizes[2].setParams(+eps.value, +sens.value, +truth.value);
+    }
+    [truth,sens,eps].forEach(function(el){ el.addEventListener('input', sync); });
+    function run(){
+      sync();
+      var r = QT_Lab.dpRelease(+truth.value, +sens.value, +eps.value);
+      document.getElementById('e2-noise').textContent=(r.noise>0?'+':'')+r.noise.toFixed(2);
+      document.getElementById('e2-rel').textContent=r.released.toFixed(2);
+      document.getElementById('e2-err').textContent=Math.abs(r.released-r.truth).toFixed(2);
+      count++; QT.countUp(document.getElementById('e2-count'), count);
+      if (vizes[2]) vizes[2].showRelease(r);
+    }
+    document.getElementById('exp2-run').addEventListener('click', run);
+    sync(); // initialize surface shape; no release yet
+  })();
+
+  /* ============ EXP 03: PRIVACY BUDGET ============ */
+  (function(){
+    var total=document.getElementById('exp3-total'), per=document.getElementById('exp3-per');
+    var tv=document.getElementById('exp3-total-v'), pv=document.getElementById('exp3-per-v');
+    var releases=[];
+    function sync(){ tv.textContent=(+total.value).toFixed(2); pv.textContent=(+per.value).toFixed(2); render(); }
+    [total,per].forEach(function(el){ el.addEventListener('input', sync); }); // sliders NEVER spend
+    function render(){
+      var b = QT_Lab.budgetTrack(+total.value, releases);
+      QT.countUp(document.getElementById('e3-total'), b.total, {decimals:2});
+      QT.countUp(document.getElementById('e3-spent'), b.spent, {decimals:2});
+      var rem=document.getElementById('e3-remain'), st=document.getElementById('e3-status');
+      QT.countUp(rem, b.remaining, {decimals:2});
+      QT.countUp(document.getElementById('e3-count'), releases.length);
+      rem.className='v '+(b.breached?'bad':'ok');
+      st.textContent = b.breached?'BREACHED':(b.remaining<+per.value?'LOW':'OK');
+      st.className='v '+(b.breached?'bad':(b.remaining<+per.value?'warn':'ok'));
+      if (vizes[3]) vizes[3].setBudget(b);
+    }
+    document.getElementById('exp3-spend').addEventListener('click', function(){
+      // only the button spends — and only if not breached
+      var b = QT_Lab.budgetTrack(+total.value, releases);
+      if (b.breached) return; // policy: refuse further releases
+      releases.push({ eps:+per.value, t:Date.now() }); render();
+    });
+    document.getElementById('exp3-reset').addEventListener('click', function(){ releases=[]; render(); });
+    sync(); render();
+  })();
+
+  /* ============ EXP 04: UTILITY VS PRIVACY ============ */
+  (function(){
+    var truth=document.getElementById('exp4-truth'), sens=document.getElementById('exp4-sens'), eps=document.getElementById('exp4-eps'), trials=document.getElementById('exp4-trials');
+    var tv=document.getElementById('exp4-truth-v'), sv=document.getElementById('exp4-sens-v'), ev=document.getElementById('exp4-eps-v'), trv=document.getElementById('exp4-trials-v');
+    function sync(){
+      tv.textContent=truth.value; sv.textContent=sens.value; ev.textContent=(+eps.value).toFixed(2); trv.textContent=trials.value;
+      document.getElementById('e4-true').textContent=truth.value;
+      document.getElementById('e4-b').textContent=(+sens.value/+eps.value).toFixed(2);
+    }
+    [truth,sens,eps,trials].forEach(function(el){ el.addEventListener('input', sync); });
+    function run(){
+      sync();
+      var r = QT_Lab.utilityVsPrivacy(+truth.value, +sens.value, +eps.value, +trials.value, 42);
+      document.getElementById('e4-mae').textContent=r.mae.toFixed(2);
+      document.getElementById('e4-rmse').textContent=r.rmse.toFixed(2);
+      QT.countUp(document.getElementById('e4-count'), r.trials.length);
+      if (vizes[4]) vizes[4].setTrials(r.trials, +truth.value);
+    }
+    document.getElementById('exp4-run').addEventListener('click', run);
+    sync(); run();
+  })();
+
+  /* ============ EXP 05: SYSTEM INSPECTOR ============ */
+  (function(){
+    var users=document.getElementById('exp5-users'), k=document.getElementById('exp5-k'), eps=document.getElementById('exp5-eps');
+    var uv=document.getElementById('exp5-users-v'), kv=document.getElementById('exp5-k-v'), ev=document.getElementById('exp5-eps-v');
+    var stageInfo = [
+      { title:'01 · RAW', enter:'Synthetic users generate diagnostic events.', leave:'Raw events with type, version, optional userId/URL/IP, message.', discard:'Nothing yet.', math:'None.', assumption:'Synthetic data only.' },
+      { title:'02 · FILTER (LOCAL)', enter:'Raw events on the device.', leave:'Only allowlisted events: type ∈ {error,crash}, version present, no userId/URL/IP, message ≤ 64 chars.', discard:'userId, URL, IP, log events, oversized messages — all discarded locally, never sent.', math:'Allowlist predicate.', assumption:'Trust boundary is the device. Central DP cannot protect data already collected by a server.' },
+      { title:'03 · CAP (LOCAL)', enter:'Allowlisted events per user.', leave:'At most k events per user per reporting period.', discard:'Events beyond the k-th per user are dropped for that period.', math:'Contribution bound k = '+k.value+'.', assumption:'Bounds sensitivity: Δf = k for count queries under user-adjacency.' },
+      { title:'04 · AGGREGATE (SERVER)', enter:'Bounded, allowlisted events from all users.', leave:'Per-type count aggregates.', discard:'Nothing — but no individual event is retained beyond aggregation.', math:'Count query f(D).', assumption:'Server is trusted to not retain raw events. Sensitivity Δf = k.' },
+      { title:'05 · RELEASE (SERVER)', enter:'Per-type aggregate f(D).', leave:'Noisy release M(D) = f(D) + Laplace(0, Δf/ε).', discard:'The exact aggregate is replaced by a noisy version.', math:'Laplace mechanism, b = Δf/ε = '+(+k.value/+eps.value).toFixed(2)+'.', assumption:'ε-DP per release; sequential composition across releases.' }
+    ];
+    function sync(){ uv.textContent=users.value; kv.textContent=k.value; ev.textContent=(+eps.value).toFixed(2); }
+    [users,k,eps].forEach(function(el){ el.addEventListener('input', sync); });
+    function run(){
+      sync();
+      var p = QT_Lab.fullPipeline({ users:+users.value, k:+k.value, eps:+eps.value, seed:(Math.random()*1e6|0) });
+      QT.countUp(document.getElementById('n-raw'), p.sim.raw);
+      QT.countUp(document.getElementById('n-acc'), p.sim.accepted);
+      QT.countUp(document.getElementById('n-rej'), p.sim.rejected);
+      QT.countUp(document.getElementById('n-cap'), p.sim.capped);
+      document.getElementById('n-sens').textContent='Δf = '+p.sensitivity;
+    }
+    // wire inspector onSelect
+    ensureViz(5, function(viz){
+      viz.onSelect(function(idx){
+        var info = stageInfo[idx];
+        var d = document.getElementById('exp5-detail');
+        // refresh math/assumption with current slider values
+        if (idx===2) info.math='Contribution bound k = '+k.value+'.';
+        if (idx===4) info.math='Laplace mechanism, b = Δf/ε = '+(+k.value/+eps.value).toFixed(2)+'.';
+        d.innerHTML = '<h4>'+info.title+'</h4>'+
+          '<p><strong style="color:var(--role-accent)">Enters:</strong> '+info.enter+'</p>'+
+          '<p><strong style="color:var(--role-accent)">Leaves:</strong> '+info.leave+'</p>'+
+          '<p><strong style="color:#b5633a">Discarded:</strong> '+info.discard+'</p>'+
+          '<p><strong style="color:var(--role-sci)">Math:</strong> '+info.math+'</p>'+
+          '<p><strong style="color:#d4a657">Assumption:</strong> '+info.assumption+'</p>';
+      });
+    });
+    document.getElementById('exp5-run').addEventListener('click', run);
+    sync(); run();
+  })();
+});
+</script>
+</body>
+</html>
